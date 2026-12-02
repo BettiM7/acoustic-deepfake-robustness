@@ -1,0 +1,277 @@
+{
+  "scope": "Four clean training clips; one reviewed RIR and one reviewed noise asset; untrained model. No held-out audio or trained-model scores.",
+  "training_manifest_sha256": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
+  "assets": {
+    "rir": [
+      "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav"
+    ],
+    "noise": [
+      "musan/noise/free-sound/noise-free-sound-0030.wav"
+    ]
+  },
+  "elapsed_seconds": 0.1492566670058295,
+  "conditions": {
+    "baseline": [
+      {
+        "path": "for-2seconds/training/real/file10017.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": true,
+        "details": {
+          "condition": "baseline",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "baseline",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10010.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "baseline",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": false,
+        "details": {
+          "condition": "baseline",
+          "applied": false
+        }
+      }
+    ],
+    "room": [
+      {
+        "path": "for-2seconds/training/real/file10017.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": true,
+        "details": {
+          "condition": "room",
+          "applied": true,
+          "pre_codec_gain": 1.0,
+          "output_gain": 1.0,
+          "rir_id": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav"
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "room",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10010.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "room",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": false,
+        "details": {
+          "condition": "room",
+          "applied": false
+        }
+      }
+    ],
+    "noise": [
+      {
+        "path": "for-2seconds/training/real/file10017.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": true,
+        "details": {
+          "condition": "noise",
+          "applied": true,
+          "noise_offset": 1038917,
+          "noise_scale": 0.6579562297998387,
+          "snr_db": 12.232645842863011,
+          "noise_redraws": 0,
+          "pre_codec_gain": 1.0,
+          "output_gain": 1.0,
+          "noise_id": "musan/noise/free-sound/noise-free-sound-0030.wav"
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "noise",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10010.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "noise",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": false,
+        "details": {
+          "condition": "noise",
+          "applied": false
+        }
+      }
+    ],
+    "device": [
+      {
+        "path": "for-2seconds/training/real/file10017.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": true,
+        "details": {
+          "condition": "device",
+          "applied": true,
+          "speaker_hp_hz": 122.3264584286301,
+          "speaker_lp_hz": 6095.6956368638985,
+          "mic_hp_hz": 103.63271746921808,
+          "mic_lp_hz": 6944.972521838552,
+          "pre_codec_gain": 1.0,
+          "output_gain": 1.0
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "device",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10010.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "device",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": false,
+        "details": {
+          "condition": "device",
+          "applied": false
+        }
+      }
+    ],
+    "codec": [
+      {
+        "path": "for-2seconds/training/real/file10017.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": true,
+        "details": {
+          "condition": "codec",
+          "applied": true,
+          "pre_codec_gain": 1.0,
+          "codec_backend": "cache",
+          "bitrate_kbps": 48,
+          "output_gain": 1.0
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "codec",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10010.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "codec",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": false,
+        "details": {
+          "condition": "codec",
+          "applied": false
+        }
+      }
+    ],
+    "full": [
+      {
+        "path": "for-2seconds/training/real/file10017.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": true,
+        "details": {
+          "condition": "full",
+          "applied": true,
+          "speaker_hp_hz": 122.3264584286301,
+          "speaker_lp_hz": 6095.6956368638985,
+          "noise_offset": 696013,
+          "noise_scale": 0.3267711873064354,
+          "snr_db": 20.726543493843618,
+          "noise_redraws": 0,
+          "mic_hp_hz": 143.73850959006717,
+          "mic_lp_hz": 5285.9834174793305,
+          "pre_codec_gain": 1.0,
+          "codec_backend": "online",
+          "bitrate_kbps": 48,
+          "output_gain": 1.0,
+          "rir_id": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+          "noise_id": "musan/noise/free-sound/noise-free-sound-0030.wav"
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "full",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/fake/file10010.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 1,
+        "gate": false,
+        "details": {
+          "condition": "full",
+          "applied": false
+        }
+      },
+      {
+        "path": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+        "label": 0,
+        "gate": false,
+        "details": {
+          "condition": "full",
+          "applied": false
+        }
+      }
+    ]
+  }
+}

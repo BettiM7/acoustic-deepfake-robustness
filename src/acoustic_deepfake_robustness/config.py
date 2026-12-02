@@ -1,5 +1,7 @@
 """Load the single project configuration for audio and augmentation."""
 from pathlib import Path
+import hashlib
+import json
 import math
 
 import yaml
@@ -12,6 +14,16 @@ with CONFIG_PATH.open() as stream:
 AUDIO = CONFIG['audio']
 AUGMENTATION = CONFIG['augmentation']
 OPUS = AUGMENTATION['opus']
+
+
+def config_digest(config):
+    """Hash effective settings, independent of YAML formatting."""
+    encoded = json.dumps(config, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def feature_config_digest():
+    return config_digest({'audio': CONFIG['audio'], 'features': CONFIG['features']})
 
 if (not isinstance(AUDIO['sample_rate_hz'], int) or not isinstance(AUDIO['samples'], int) or
         AUDIO['sample_rate_hz'] <= 0 or AUDIO['samples'] <= 0 or

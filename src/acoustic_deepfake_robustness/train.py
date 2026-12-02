@@ -1,0 +1,267 @@
+"""Train one condition; held-out scoring is intentionally a separate operation."""
+import argparse
+import csv
+import hashlib
+import json
+import platform
+import shutil
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import scipy
+import soundfile
+import torch
+from torch import nn
+
+from .assets import load_asset_pools
+from .augmentations import augment_from_pools, epoch_gates, parameter_rng
+from .codec_cache import codec_loader, ffmpeg_build
+from .config import AUDIO, CONFIG, CONFIG_PATH, config_digest, feature_config_digest
+from .data import prepare_audio
+from .evaluate import metrics, validation_cutoff
+from .features import LogMel, fit_normalization
+from .model import SpeechCNN
+
+
+def read_manifest(path):
+    with Path(path).open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    if not rows or any(row['label'] not in ('0', '1') for row in rows):
+        raise ValueError(f'Invalid manifest: {path}')
+    if len({row['path'] for row in rows}) != len(rows):
+        raise ValueError(f'Duplicate paths in {path}')
+    return rows
+
+
+def check_overlap(*manifests):
+    """Reject known path or decoded-content overlap across supplied splits."""
+    for field in ('path', 'audio_sha256'):
+        seen = set()
+        for rows in manifests:
+            current = {row[field] for row in rows}
+            if '' in current or seen.intersection(current):
+                raise ValueError(f'Manifest overlap or missing identity: {field}')
+            seen.update(current)
+
+
+def epoch_examples(rows, root, condition, seed, epoch, rirs=(), noises=(), cache=None, build=None):
+    """Yield ordered clips, preserving labels and a shared per-position gate."""
+    order = np.random.default_rng(np.random.SeedSequence([seed, epoch, 0x4f524445])).permutation(len(rows))
+    gates = epoch_gates(seed, epoch, len(rows))
+    rng = parameter_rng(seed, epoch)
+    for position, idx in enumerate(order):
+        row = rows[int(idx)]
+        audio = prepare_audio(root / row['path'], expected_sha256=row['audio_sha256'])
+        loader = codec_loader(cache, row['path'], build) if condition == 'codec' else None
+        wave, info = augment_from_pools(audio.waveform, AUDIO['sample_rate_hz'], audio.valid_samples, condition,
+                                         bool(gates[position]), rng, rirs=rirs, noises=noises,
+                                         codec_loader=loader)
+        yield row, wave, bool(gates[position]), info
+
+
+def batches(examples, size):
+    batch = []
+    for example in examples:
+        batch.append(example)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+
+def clean_scores(model, feature, rows, root, norm, batch_size):
+    model.eval()
+    scores, labels = [], []
+    with torch.no_grad():
+        for chunk in batches(rows, batch_size):
+            waves = torch.from_numpy(np.stack([prepare_audio(root / r['path'], expected_sha256=r['audio_sha256']).waveform for r in chunk]))
+            x = ((feature(waves) - norm['mean']) / norm['std']).unsqueeze(1)
+            scores.extend(model(x).tolist())
+            labels.extend(int(r['label']) for r in chunk)
+    return labels, scores
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+REPO_ROOT = CONFIG_PATH.parents[1]
+
+
+def _command(args):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, check=True, cwd=REPO_ROOT).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def cpu_model():
+    """Readable CPU name; platform.processor() only reports e.g. 'arm' on macOS."""
+    if platform.system() == 'Darwin':
+        name = _command(['sysctl', '-n', 'machdep.cpu.brand_string'])
+        if name:
+            return name
+    cpuinfo = Path('/proc/cpuinfo')
+    if cpuinfo.exists():
+        for line in cpuinfo.read_text().splitlines():
+            if line.startswith('model name'):
+                return line.split(':', 1)[1].strip()
+    return platform.processor() or 'unknown'
+
+
+def environment_info():
+    """Software, hardware and code-revision identity for a run or measurement.
+
+    git_dirty is True when tracked files differ from the commit or untracked,
+    non-ignored files exist, so a run can be checked against the frozen tag.
+    """
+    status = _command(['git', 'status', '--porcelain'])
+    return {'python': platform.python_version(), 'platform': platform.platform(),
+            'cpu': cpu_model(), 'torch': torch.__version__, 'numpy': np.__version__,
+            'scipy': scipy.__version__, 'soundfile': soundfile.__version__,
+            'torch_threads': torch.get_num_threads(),
+            'git_commit': _command(['git', 'rev-parse', 'HEAD']),
+            'git_dirty': None if status is None else bool(status),
+            'uv_lock_sha256': sha256(REPO_ROOT / 'uv.lock')}
+
+
+def prepare_normalization(root, train_manifest, output):
+    """Fit once on clean training audio, then reuse the saved scalar moments."""
+    root, output = Path(root), Path(output)
+    if output.exists():
+        raise FileExistsError('Normalization artifact already exists')
+    rows = read_manifest(train_manifest)
+    if any(row.get('source_split') != 'train' for row in rows):
+        raise ValueError('Normalization requires an official training-split manifest')
+    def clean_training_clips():
+        for row in rows:
+            audio = prepare_audio(root / row['path'], expected_sha256=row['audio_sha256'])
+            yield audio.waveform, audio.valid_samples
+    artifact = {'normalization': fit_normalization(clean_training_clips()),
+                'train_manifest_sha256': sha256(train_manifest),
+                'config_sha256': sha256(CONFIG_PATH),
+                'feature_config_sha256': feature_config_digest(),
+                'verified_audio_manifest': True}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('x') as stream:
+        json.dump(artifact, stream, indent=2)
+    return artifact
+
+
+def train(root, cache, output, condition, seed, normalization_path, manifest_dir=Path('manifests')):
+    if condition not in ('baseline', 'room', 'noise', 'device', 'codec', 'full'):
+        raise ValueError('Unknown condition')
+    root, output, manifest_dir = Path(root), Path(output), Path(manifest_dir)
+    if output.exists():
+        raise FileExistsError('Choose a new output directory; existing runs are never overwritten')
+    train_rows = read_manifest(manifest_dir / 'train.csv')
+    val_rows = read_manifest(manifest_dir / 'validation.csv')
+    if any(row.get('source_split') != 'train' for row in train_rows) or any(
+            row.get('source_split') != 'validation' for row in val_rows):
+        raise ValueError('Expected official train and validation source splits')
+    check_overlap(train_rows, val_rows)
+    normalization_path = Path(normalization_path)
+    artifact = json.loads(normalization_path.read_text())
+    if (artifact['train_manifest_sha256'] != sha256(manifest_dir / 'train.csv') or
+            artifact['config_sha256'] != sha256(CONFIG_PATH) or
+            artifact.get('feature_config_sha256') != feature_config_digest() or
+            artifact.get('verified_audio_manifest') is not True):
+        raise ValueError('Normalization does not match the training manifest and configuration')
+    norm = artifact['normalization']
+    if not np.isfinite(norm['mean']) or not np.isfinite(norm['std']) or norm['std'] <= 0:
+        raise ValueError('Invalid normalization moments')
+    rirs, noises = (load_asset_pools(manifest_dir / 'augmentation_assets.csv', root)
+                    if condition in ('room', 'noise', 'full') else ((), ()))
+    build = ffmpeg_build() if condition == 'codec' else None
+    if condition == 'codec' and cache is None:
+        raise ValueError('Codec-only training requires the precomputed cache')
+    cache = Path(cache) if cache is not None else None
+    output.mkdir(parents=True)
+    shutil.copyfile(CONFIG_PATH, output / 'config.yaml')
+    (output / 'resolved_config.json').write_text(json.dumps(CONFIG, indent=2, sort_keys=True))
+    shutil.copyfile(normalization_path, output / 'normalization.json')
+    identities = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                  for p in sorted(manifest_dir.glob('*.csv'))}
+    saved_manifests = output / 'manifests'
+    saved_manifests.mkdir()
+    for path in sorted(manifest_dir.glob('*.csv')):
+        shutil.copyfile(path, saved_manifests / path.name)
+    config_hash = hashlib.sha256(CONFIG_PATH.read_bytes()).hexdigest()
+    environment = {**environment_info(),
+                   'ffmpeg': ffmpeg_build(), 'manifest_sha256': identities,
+                   'seed': seed, 'condition': condition,
+                   'config_sha256': config_hash,
+                   'resolved_config_sha256': config_digest(CONFIG),
+                   'normalization_sha256': sha256(normalization_path)}
+    (output / 'environment.json').write_text(json.dumps(environment, indent=2))
+    torch.manual_seed(seed)
+    model, feature = SpeechCNN(), LogMel()
+    optimizer = torch.optim.Adam(model.parameters(), lr=CONFIG['training']['learning_rate'])
+    loss_fn = nn.BCEWithLogitsLoss()
+    batch_size = CONFIG['training']['batch_size']
+    history, best = [], float('inf')
+    for epoch in range(CONFIG['training']['epochs']):
+        model.train()
+        loss_sum, count = 0., 0
+        examples = epoch_examples(train_rows, root, condition, seed, epoch, rirs, noises, cache, build)
+        log_path = output / f'augmentation_epoch_{epoch + 1:02d}.jsonl'
+        for chunk in batches(examples, batch_size):
+            with log_path.open('a') as log:
+                for row, _, gate, info in chunk:
+                    log.write(json.dumps({'path': row['path'], 'label': int(row['label']),
+                                          'gate': gate, **info}) + '\n')
+            waves = torch.from_numpy(np.stack([entry[1] for entry in chunk]).astype('float32'))
+            labels = torch.tensor([int(entry[0]['label']) for entry in chunk], dtype=torch.float32)
+            x = ((feature(waves) - norm['mean']) / norm['std']).unsqueeze(1)
+            optimizer.zero_grad()
+            loss = loss_fn(model(x), labels)
+            loss.backward()
+            optimizer.step()
+            loss_sum += loss.item() * len(chunk)
+            count += len(chunk)
+        labels, scores = clean_scores(model, feature, val_rows, root, norm, batch_size)
+        val_loss = loss_fn(torch.tensor(scores), torch.tensor(labels, dtype=torch.float32)).item()
+        history.append({'epoch': epoch + 1, 'train_loss': loss_sum / count, 'validation_loss': val_loss})
+        (output / 'history.json').write_text(json.dumps(history, indent=2))
+        cutoff = validation_cutoff(labels, scores)
+        state = {'model': model.state_dict(), 'normalization': norm, 'epoch': epoch + 1,
+                 'validation_cutoff': cutoff, 'config_sha256': config_hash,
+                 'resolved_config_sha256': config_digest(CONFIG),
+                 'manifest_sha256': identities}
+        # The last epoch is kept only as a descriptive side note (e.g. replay result
+        # without clean-validation selection); it is never used to select anything.
+        torch.save({**state, 'role': 'last_epoch_descriptive_only'}, output / 'last_checkpoint.pt')
+        if val_loss < best:
+            best = val_loss
+            torch.save({**state, 'role': 'selected_lowest_clean_validation_loss'}, output / 'checkpoint.pt')
+            (output / 'validation_metrics.json').write_text(
+                json.dumps(metrics(labels, scores, cutoff), indent=2, allow_nan=False))
+            with (output / 'validation_scores.csv').open('w', newline='') as f:
+                writer = csv.writer(f); writer.writerow(['path', 'label', 'score'])
+                writer.writerows((r['path'], label, score) for r, label, score in zip(val_rows, labels, scores))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['fit-normalization', 'train'])
+    parser.add_argument('--data-root', type=Path, required=True)
+    parser.add_argument('--cache', type=Path)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--normalization', type=Path)
+    parser.add_argument('--manifest-dir', type=Path, default=Path('manifests'))
+    parser.add_argument('--condition', choices=['baseline', 'room', 'noise', 'device', 'codec', 'full'])
+    parser.add_argument('--seed', type=int)
+    args = parser.parse_args()
+    if args.action == 'fit-normalization':
+        prepare_normalization(args.data_root, args.manifest_dir / 'train.csv', args.output)
+    else:
+        if args.condition is None or args.seed is None or args.normalization is None:
+            parser.error('train requires --condition, --seed and --normalization')
+        train(args.data_root, args.cache, args.output, args.condition, args.seed,
+              args.normalization, args.manifest_dir)
+
+
+if __name__ == '__main__':
+    main()
