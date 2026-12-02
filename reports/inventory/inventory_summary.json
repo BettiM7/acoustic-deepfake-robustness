@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "clean_test/fake": 544,
+    "clean_test/real": 544,
+    "replay_test/fake": 408,
+    "replay_test/real": 408,
+    "train/fake": 6978,
+    "train/real": 6978,
+    "validation/fake": 1413,
+    "validation/real": 1413
+  },
+  "unreadable": 0,
+  "duplicate_groups": 0,
+  "sample_rates": {
+    "clean_test/16000": 1088,
+    "replay_test/16000": 816,
+    "train/16000": 13956,
+    "validation/16000": 2826
+  },
+  "limitations": "Decoded exact sample equality only; identity, provenance and official split completeness are not established."
+}

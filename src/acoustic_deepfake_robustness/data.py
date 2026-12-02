@@ -1,0 +1,43 @@
+"""Audio preparation shared by the audit and future training code."""
+from dataclasses import dataclass
+from math import gcd
+
+import numpy as np
+from scipy.signal import resample_poly
+import soundfile as sf
+
+RATE = 16000
+LENGTH = 32000
+
+
+@dataclass
+class PreparedAudio:
+    waveform: np.ndarray
+    valid_samples: int
+    padded_samples: int
+    attenuated: bool
+    gain: float = 1.0  # peak-ceiling scale applied; waveform / gain recovers the pre-ceiling signal
+
+
+def prepare_audio(path, rate: int = RATE, length: int = LENGTH) -> PreparedAudio:
+    """Average channels, resample, crop, then right-pad by repeating the clip.
+
+    Repetition was chosen before training because replay clips often need padding;
+    the valid length still identifies original (non-padding) samples.
+    """
+    audio, source_rate = sf.read(path, dtype='float32', always_2d=True)
+    if not len(audio) or not np.isfinite(audio).all():
+        raise ValueError(f'Empty or non-finite audio: {path}')
+    x = audio.mean(axis=1)
+    if source_rate != rate:
+        divisor = gcd(source_rate, rate)
+        x = resample_poly(x, rate // divisor, source_rate // divisor)
+    x = x[:length]
+    valid = len(x)
+    if valid < length:
+        x = np.pad(x, (0, length - valid), mode='wrap')
+    peak = float(np.max(np.abs(x)))
+    attenuated = peak > .99
+    gain = .99 / peak if attenuated else 1.0
+    x = x * gain
+    return PreparedAudio(np.asarray(x, dtype=np.float32), valid, length - valid, attenuated, float(gain))

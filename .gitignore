@@ -1,0 +1,55 @@
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Microsoft Office temporary and lock files
+~$*
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments and local configuration
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# IDE settings
+.idea/
+.vscode/
+
+literature/
+
+# Local datasets and experiment artifacts
+data/
+checkpoints/
+runs/
+*.ckpt
+*.pt
+*.pth
+wandb/
+
+# Preserved local historical study
+/archive/

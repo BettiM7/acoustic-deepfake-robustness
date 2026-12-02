@@ -1,0 +1,13 @@
+{
+  "seed": 20261127,
+  "algorithm": "Python random.Random.sample over lexically sorted paths, in train/validation order and real/fake order; output sorted by path",
+  "fake_label": 1,
+  "inventory_sha256": "104861e263fa021d5573588999b9b26d8c933ac51f1e29fdfa60389483ccac46",
+  "manifest_sha256": {
+    "train.csv": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
+    "validation.csv": "b06baf87f7db6e490cdc7afdfe58b04d741e992de296486fa44cdc4a910063bd",
+    "clean_test.csv": "9f2e026eac747cd092424888d0f7c74007d7108bbdde8a2bfc1aefa509288470",
+    "replay_test.csv": "c154c951f2ed2d1c2b79dec2c4d3e59faafe871423c990be092a9489dc3d16f8"
+  },
+  "exclusions": "None: inventory found no identical decoded audio; underlying source overlap remains unknown."
+}
