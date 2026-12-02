@@ -59,3 +59,6 @@ wandb/
 
 # Preserved local historical study
 /archive/
+
+# Local planning file
+/TODO.md

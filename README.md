@@ -1,6 +1,6 @@
 # Acoustic deepfake robustness
 
-This CPU-oriented study asks whether physical acoustic augmentation helps classify the **origin** of speech after re-recording. Human speech is real and synthetic speech is fake, including after playback; fake is the positive class. Playback itself is not the label. Progress and verified results are tracked in `TODO.md`; reports live in `reports/` (see the table below).
+This CPU-oriented study asks whether physical acoustic augmentation helps classify the **origin** of speech after re-recording. Human speech is real and synthetic speech is fake, including after playback; fake is the positive class. Playback itself is not the label. The narrative results are in `reports/results.md`; all reports live in `reports/` (see the table below).
 
 ## Environment
 
@@ -18,7 +18,7 @@ Local dataset paths default to `data/` and can be changed with `--data-root`. Ru
 uv run --locked python scripts/inventory_dataset.py --data-root data
 ```
 
-This writes the decoded-audio inventory, exact duplicate groups and summary to `reports/inventory/`. It does not establish dataset provenance, clean/replay correspondence or leak-free splits. Manifest generation and the shortcut audit are separate steps below. Continue section 1 of `TODO.md` after inspecting its output. Raw data, caches and checkpoints are excluded from Git.
+This writes the decoded-audio inventory, exact duplicate groups and summary to `reports/inventory/`. It does not establish dataset provenance, clean/replay correspondence or leak-free splits. Manifest generation and the shortcut audit are separate steps below. Raw data, caches and checkpoints are excluded from Git.
 
 ## Section 1 audit
 
