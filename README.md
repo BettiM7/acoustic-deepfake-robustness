@@ -70,17 +70,23 @@ uv run --locked python -m acoustic_deepfake_robustness.train fit-normalization \
   --data-root data --output runs/normalization_v3.json
 ```
 
-Train one condition and seed (`--cache data/codec_cache` is required for `codec`):
+Train one condition and seed (`--cache data/codec_cache` is required for `codec`).
+Experiment runs must name the freeze tag; training refuses to start unless that tag
+points at HEAD and nothing under `src/`, `configs/`, `manifests/`, `pyproject.toml`
+or `uv.lock` differs from it (tracked or untracked). Other uncommitted files, such as
+reports, notes or earlier run folders, are counted in `environment.json` but do not
+block or dirty a run. `--allow-unfrozen` exists for smoke and debugging runs only and
+records `freeze_tag: null`.
 
 ```sh
 uv run --locked python -m acoustic_deepfake_robustness.train train \
   --data-root data --normalization runs/normalization_v3.json \
-  --condition baseline --seed 0 --output runs/baseline_seed0
+  --condition baseline --seed 0 --output runs/baseline_seed0 --freeze-tag TAG
 ```
 
 A run directory holds copies and hashes of the config (YAML and resolved values) and
 all manifests, the normalization file, `environment.json` (software versions, CPU,
-git commit and a dirty flag), per-epoch augmentation logs with every clip's gate and
+git commit, tags at HEAD, freeze tag, a protocol dirty flag with the changed paths, and a count of other changes), per-epoch augmentation logs with every clip's gate and
 sampled parameters, `history.json`, clean-validation scores and metrics,
 `checkpoint.pt` (lowest clean-validation loss, the only one used for results) and
 `last_checkpoint.pt` (final epoch, kept only for the optional descriptive note in
@@ -96,8 +102,12 @@ Score a selected checkpoint on a held-out set only after the tagged protocol fre
 ```sh
 uv run --locked python -m acoustic_deepfake_robustness.evaluate \
   --checkpoint runs/baseline_seed0/checkpoint.pt --manifest manifests/replay_test.csv \
-  --data-root data --output runs/baseline_seed0/replay
+  --data-root data --output runs/baseline_seed0/replay --freeze-tag TAG
 ```
+
+For `clean_test.csv` and `replay_test.csv`, scoring requires the same tag at HEAD and
+refuses a checkpoint whose `environment.json` does not show it was trained at that
+tag and commit with `git_dirty: false`.
 
 Scoring checks the configuration and manifest identities against the checkpoint,
 known train/validation/test overlap and explicit exclusions; it does not check the

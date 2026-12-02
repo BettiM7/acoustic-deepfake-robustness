@@ -116,4 +116,4 @@ Noise-mix timing predates the noise power floor and was not re-measured.
 
 Fixture tests do not prove asset quality or reproducibility across FFmpeg builds.
 Gate matching, label retention and order in the real training loader are checked
-by the section 4 smoke run (`reports/pipeline/section4_smoke.json`).
+by the section 4 smoke run (`reports/pipeline/smoke_test_96d5ee6.json`).

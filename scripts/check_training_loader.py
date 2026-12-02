@@ -1,4 +1,4 @@
-"""Superseded by scripts/smoke_section4.py, which checks the same clips through all six
+"""Superseded by scripts/smoke_test.py, which checks the same clips through all six
 conditions and also trains, reloads and validates; its report was removed as redundant.
 
 Short real-training-clip integration check; never reads held-out audio."""
@@ -23,7 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-root', type=Path, default=Path('data'))
     parser.add_argument('--cache', type=Path, default=Path('data/codec_cache'))
-    parser.add_argument('--output', type=Path, default=Path('reports/section3_loader_check.json'))
+    parser.add_argument('--output', type=Path, default=Path('reports/pipeline/training_loader_check.json'))
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError('Refusing to overwrite the existing report')

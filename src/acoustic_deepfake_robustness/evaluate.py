@@ -47,8 +47,13 @@ def metrics(labels, scores, cutoff):
             'fake_as_real': fake_as_real, 'real_as_fake': real_as_fake, 'cutoff': float(cutoff)}
 
 
-def score_checkpoint(checkpoint_path, manifest_path, data_root, output_dir):
-    """Score an already selected checkpoint; caller must freeze before test use."""
+def score_checkpoint(checkpoint_path, manifest_path, data_root, output_dir, freeze_tag=None):
+    """Score an already selected checkpoint.
+
+    Held-out manifests (clean_test.csv, replay_test.csv) require freeze_tag: the tag
+    must point at HEAD with no protocol changes, and the run must have been trained
+    at that same tag and commit with a clean protocol tree.
+    """
     import csv
     import hashlib
     import json
@@ -56,12 +61,21 @@ def score_checkpoint(checkpoint_path, manifest_path, data_root, output_dir):
     import torch
     from .features import LogMel
     from .model import SpeechCNN
-    from .train import check_overlap, clean_scores, read_manifest
+    from .train import check_overlap, clean_scores, read_manifest, verify_freeze
     from .config import CONFIG, CONFIG_PATH, config_digest
 
     checkpoint_path, manifest_path, output_dir = Path(checkpoint_path), Path(manifest_path), Path(output_dir)
     if output_dir.exists():
         raise FileExistsError('Choose a new output directory')
+    freeze = {'freeze_tag': None, 'freeze_commit': None}
+    if manifest_path.name in ('clean_test.csv', 'replay_test.csv'):
+        if freeze_tag is None:
+            raise ValueError('Held-out scoring requires a freeze tag')
+        freeze = verify_freeze(freeze_tag)
+        run_env = json.loads((checkpoint_path.parent / 'environment.json').read_text())
+        if (run_env.get('freeze_tag') != freeze_tag or run_env.get('git_commit') != freeze['freeze_commit']
+                or run_env.get('git_dirty') is not False):
+            raise ValueError('Checkpoint was not trained at the frozen protocol; retrain at the freeze tag')
     checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     if digest(CONFIG_PATH) != checkpoint['config_sha256']:
@@ -98,6 +112,7 @@ def score_checkpoint(checkpoint_path, manifest_path, data_root, output_dir):
         'manifest_sha256': digest(manifest_path),
         'config_sha256': checkpoint['config_sha256'],
         'checkpoint_epoch': checkpoint['epoch'],
+        **freeze,
         'checkpoint_role': checkpoint.get('role'),
     }, indent=2))
     with (output_dir / 'scores.csv').open('w', newline='') as stream:
@@ -114,8 +129,9 @@ def main():
     parser.add_argument('--manifest', required=True)
     parser.add_argument('--data-root', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--freeze-tag', help='Required for clean_test.csv and replay_test.csv')
     args = parser.parse_args()
-    score_checkpoint(args.checkpoint, args.manifest, args.data_root, args.output)
+    score_checkpoint(args.checkpoint, args.manifest, args.data_root, args.output, args.freeze_tag)
 
 
 if __name__ == '__main__':

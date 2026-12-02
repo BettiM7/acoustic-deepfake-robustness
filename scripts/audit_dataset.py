@@ -1,4 +1,4 @@
-"""Produce the section 1 shortcut and feature-choice audit from saved manifests."""
+"""Produce the dataset shortcut audit and feature-choice EDA from saved manifests."""
 from __future__ import annotations
 import argparse
 import csv

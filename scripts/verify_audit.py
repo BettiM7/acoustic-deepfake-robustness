@@ -1,4 +1,4 @@
-"""Verify saved section 1 audit summaries without rereading raw audio."""
+"""Verify saved inventory, manifest and shortcut-audit summaries without rereading raw audio."""
 import csv
 import hashlib
 import json

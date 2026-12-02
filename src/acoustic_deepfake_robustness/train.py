@@ -113,19 +113,63 @@ def cpu_model():
     return platform.processor() or 'unknown'
 
 
+# Everything that can change what a training or scoring run computes. Changes
+# elsewhere (docs, reports, run outputs, helper scripts, tests) are recorded but
+# do not make a run "dirty": run outputs alone would otherwise always do so.
+PROTOCOL_PATHS = ('src', 'configs', 'manifests', 'pyproject.toml', 'uv.lock')
+
+
+def _git(args, root):
+    try:
+        return subprocess.run(['git', *args], capture_output=True, text=True, check=True, cwd=root).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def git_state(root=None):
+    """Commit, tags at HEAD, and uncommitted changes split into protocol and other paths."""
+    root = Path(root or REPO_ROOT)
+    commit = _git(['rev-parse', 'HEAD'], root)
+    if commit is None:
+        return {'git_commit': None, 'git_tags_at_head': [], 'git_dirty': None,
+                'git_protocol_changes': None, 'git_other_changes': None}
+    # --untracked-files=all lists individual new files, including inside new folders.
+    protocol = _git(['status', '--porcelain', '--untracked-files=all', '--', *PROTOCOL_PATHS], root).splitlines()
+    every = _git(['status', '--porcelain', '--untracked-files=all'], root).splitlines()
+    return {'git_commit': commit.strip(),
+            'git_tags_at_head': _git(['tag', '--points-at', 'HEAD'], root).split(),
+            'git_dirty': bool(protocol),
+            'git_protocol_changes': [line[3:] for line in protocol],
+            'git_other_changes': len(set(every) - set(protocol))}
+
+
+def verify_freeze(tag, root=None):
+    """Raise unless `tag` points at HEAD and no protocol file differs from it."""
+    root = Path(root or REPO_ROOT)
+    tagged = _git(['rev-list', '-n', '1', tag], root)
+    if tagged is None:
+        raise RuntimeError(f'Freeze tag not found: {tag}')
+    state = git_state(root)
+    problems = []
+    if tagged.strip() != state['git_commit']:
+        problems.append(f'{tag} points at {tagged.strip()[:12]}, HEAD is {str(state["git_commit"])[:12]}')
+    if state['git_dirty']:
+        problems.append('uncommitted protocol changes: ' + ', '.join(state['git_protocol_changes']))
+    if problems:
+        raise RuntimeError('Not at the frozen protocol: ' + '; '.join(problems))
+    return {'freeze_tag': tag, 'freeze_commit': tagged.strip()}
+
+
 def environment_info():
     """Software, hardware and code-revision identity for a run or measurement.
 
-    git_dirty is True when tracked files differ from the commit or untracked,
-    non-ignored files exist, so a run can be checked against the frozen tag.
+    git_dirty is True only when a protocol path (PROTOCOL_PATHS) has uncommitted or
+    untracked changes; the number of other changed paths is recorded separately.
     """
-    status = _command(['git', 'status', '--porcelain'])
     return {'python': platform.python_version(), 'platform': platform.platform(),
             'cpu': cpu_model(), 'torch': torch.__version__, 'numpy': np.__version__,
             'scipy': scipy.__version__, 'soundfile': soundfile.__version__,
-            'torch_threads': torch.get_num_threads(),
-            'git_commit': _command(['git', 'rev-parse', 'HEAD']),
-            'git_dirty': None if status is None else bool(status),
+            'torch_threads': torch.get_num_threads(), **git_state(),
             'uv_lock_sha256': sha256(REPO_ROOT / 'uv.lock')}
 
 
@@ -153,9 +197,12 @@ def prepare_normalization(root, train_manifest, output):
 
 
 def train(root, cache, output, condition, seed, normalization_path, manifest_dir=Path('manifests'),
-          *, wandb_project=None, wandb_entity=None):
+          *, wandb_project=None, wandb_entity=None, freeze_tag=None):
+    """Train one condition. With freeze_tag, refuse to start unless that tag is HEAD
+    and no protocol file differs from it; the tag is recorded in environment.json."""
     if condition not in ('baseline', 'room', 'noise', 'device', 'codec', 'full'):
         raise ValueError('Unknown condition')
+    freeze = verify_freeze(freeze_tag) if freeze_tag is not None else {'freeze_tag': None, 'freeze_commit': None}
     root, output, manifest_dir = Path(root), Path(output), Path(manifest_dir)
     if output.exists():
         raise FileExistsError('Choose a new output directory; existing runs are never overwritten')
@@ -192,7 +239,7 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
     for path in sorted(manifest_dir.glob('*.csv')):
         shutil.copyfile(path, saved_manifests / path.name)
     config_hash = hashlib.sha256(CONFIG_PATH.read_bytes()).hexdigest()
-    environment = {**environment_info(),
+    environment = {**environment_info(), **freeze,
                    'ffmpeg': ffmpeg_build(), 'manifest_sha256': identities,
                    'seed': seed, 'condition': condition,
                    'config_sha256': config_hash,
@@ -278,6 +325,9 @@ def main():
     parser.add_argument('--seed', type=int)
     parser.add_argument('--wandb-project', help='Enable W&B logging to this project (default: disabled)')
     parser.add_argument('--wandb-entity', help='Optional W&B team or username')
+    parser.add_argument('--freeze-tag', help='Protocol freeze tag that must point at HEAD (required for experiment runs)')
+    parser.add_argument('--allow-unfrozen', action='store_true',
+                        help='Train without a freeze tag (smoke or debugging only; recorded as freeze_tag null)')
     args = parser.parse_args()
     if args.action == 'fit-normalization':
         prepare_normalization(args.data_root, args.manifest_dir / 'train.csv', args.output)
@@ -286,9 +336,11 @@ def main():
             parser.error('train requires --condition, --seed and --normalization')
         if args.wandb_entity and not args.wandb_project:
             parser.error('--wandb-entity requires --wandb-project')
+        if (args.freeze_tag is None) == (not args.allow_unfrozen):
+            parser.error('give exactly one of --freeze-tag TAG or --allow-unfrozen')
         train(args.data_root, args.cache, args.output, args.condition, args.seed,
               args.normalization, args.manifest_dir, wandb_project=args.wandb_project,
-              wandb_entity=args.wandb_entity)
+              wandb_entity=args.wandb_entity, freeze_tag=args.freeze_tag)
 
 
 if __name__ == '__main__':
