@@ -1,0 +1,23 @@
+# Section 2 defaults; feature, model and training settings are resolved later.
+audio:
+  sample_rate_hz: 16000
+  samples: 32000
+  peak_ceiling: 0.99
+augmentation:
+  gate_probability: 0.5
+  rir_onset_peak_fraction: 0.01
+  noise_snr_db: [10, 30]
+  # Noise crops quieter than this (mean power over the clip's valid part) are re-drawn:
+  # scaling near-digital-silence to the target SNR would inject amplified quantization noise.
+  noise_min_power_dbfs: -60
+  noise_max_redraws: 32
+  speaker_highpass_hz: [100, 300]
+  speaker_lowpass_hz: [3500, 7000]
+  microphone_highpass_hz: [50, 150]
+  microphone_lowpass_hz: [5000, 7800]
+  opus:
+    bitrates_kbps: [12, 24, 48]
+    vbr: 'on'
+    application: audio
+    frame_duration_ms: 20
+    compression_level: 10

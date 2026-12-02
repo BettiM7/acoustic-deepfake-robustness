@@ -6,6 +6,10 @@ This CPU-oriented study asks whether physical acoustic augmentation helps classi
 
 Python 3.12 and FFmpeg with `libopus` are required. The locked environment can be installed with `uv sync --locked`; alternatively, use `python -m pip install -r requirements.txt` in a Python 3.12 virtual environment. `requirements.txt` is exported from `uv.lock` and includes development test dependencies. FFmpeg is a system dependency and is not installed by pip. Regenerate the export with `uv export --locked --no-emit-project --group dev --no-hashes -o requirements.txt` after changing dependencies.
 
+Audio and augmentation defaults are in `configs/experiment.yaml`; model and
+training settings will be added in section 3. Changing codec-related settings
+changes the cache identity and requires rebuilding affected entries before use.
+
 ## Initial inventory
 
 Local dataset paths default to `data/` and can be changed with `--data-root`. Run the potentially long scan yourself:
@@ -27,3 +31,30 @@ MPLCONFIGDIR=/tmp/aurigin-matplotlib uv run --locked python scripts/audit_datase
 It writes per-clip measurements, AUCs, plots and supporting EDA data under `reports/`. The section remains incomplete until the outputs and limitations are reviewed.
 
 Verify the saved inventory, manifest membership, preprocessing counts and shortcut AUCs without rereading raw audio with `uv run --locked python scripts/verify_audit.py`. This does not independently rerun the DSP or verify the raw audio.
+
+## Codec-only cache
+
+To precompute one decoded Opus result at each bitrate for every training clip,
+run the following yourself (about 1.54 GB of samples, plus file overhead):
+
+```sh
+uv run --locked python scripts/build_codec_cache.py --data-root data --cache-dir data/codec_cache
+```
+
+Entries are keyed by prepared waveform, source path, bitrate, transform settings
+and FFmpeg build; existing entries are checked and reused, so an interrupted run
+can be restarted. The script verifies each original waveform against the training
+manifest and fails on a codec or cache error. This cache is only for codec-only
+augmentation. The full chain must encode after its freshly sampled acoustic
+effects; applying these cached clean-clip outputs there would change the chain.
+The augmentation API supports a codec-only cache loader; the future training loop
+must pass the appropriate loader for each clip. Full-chain codec processing is online.
+
+For a full read-only coverage and integrity check, run:
+
+```sh
+.venv/bin/python scripts/verify_codec_cache.py
+```
+
+It checks source hashes, cache keys, array checksums and unexpected entries, and
+writes a report on success. It does not independently regenerate codec outputs.

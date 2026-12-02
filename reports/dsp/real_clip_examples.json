@@ -1,0 +1,242 @@
+[
+  {
+    "source": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 0,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "baseline",
+      "applied": false
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.9900000095367432
+  },
+  {
+    "source": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 0,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "room",
+      "applied": true,
+      "pre_codec_gain": 0.9107596956387651,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.99
+  },
+  {
+    "source": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 0,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "noise",
+      "applied": true,
+      "noise_offset": 30661,
+      "noise_scale": 0.30877531069952896,
+      "snr_db": 10.317675173550455,
+      "noise_redraws": 0,
+      "pre_codec_gain": 0.9140318259046757,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.99
+  },
+  {
+    "source": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 0,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "device",
+      "applied": true,
+      "speaker_hp_hz": 103.17675173550455,
+      "speaker_lp_hz": 4935.691673447017,
+      "mic_hp_hz": 138.21360864010754,
+      "mic_lp_hz": 6863.794953125461,
+      "pre_codec_gain": 0.868084210318006,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.99
+  },
+  {
+    "source": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 0,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "codec",
+      "applied": true,
+      "pre_codec_gain": 0.9999999903669262,
+      "codec_backend": "online",
+      "bitrate_kbps": 12,
+      "output_gain": 0.9891263821881257
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.99
+  },
+  {
+    "source": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 0,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "full",
+      "applied": true,
+      "speaker_hp_hz": 103.17675173550455,
+      "speaker_lp_hz": 4935.691673447017,
+      "noise_offset": 861767,
+      "noise_scale": 0.1429090783074328,
+      "snr_db": 27.642721728021506,
+      "noise_redraws": 0,
+      "mic_hp_hz": 78.99901362546856,
+      "mic_lp_hz": 5255.159514110832,
+      "pre_codec_gain": 0.9575777568652292,
+      "codec_backend": "online",
+      "bitrate_kbps": 24,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.98026043176651
+  },
+  {
+    "source": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 1,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "baseline",
+      "applied": false
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.9900000095367432
+  },
+  {
+    "source": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 1,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "room",
+      "applied": true,
+      "pre_codec_gain": 1.0,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.7336672805633423
+  },
+  {
+    "source": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 1,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "noise",
+      "applied": true,
+      "noise_offset": 30661,
+      "noise_scale": 0.24892213813645256,
+      "snr_db": 10.317675173550455,
+      "noise_redraws": 0,
+      "pre_codec_gain": 0.9485692910569562,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.99
+  },
+  {
+    "source": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 1,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "device",
+      "applied": true,
+      "speaker_hp_hz": 103.17675173550455,
+      "speaker_lp_hz": 4935.691673447017,
+      "mic_hp_hz": 138.21360864010754,
+      "mic_lp_hz": 6863.794953125461,
+      "pre_codec_gain": 0.824044899863504,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.99
+  },
+  {
+    "source": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 1,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "codec",
+      "applied": true,
+      "pre_codec_gain": 0.9999999903669262,
+      "codec_backend": "online",
+      "bitrate_kbps": 12,
+      "output_gain": 0.9962741243171005
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.99
+  },
+  {
+    "source": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "label": 1,
+    "valid_samples": 32000,
+    "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+    "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+    "noise_review": "speech-free (listener review)",
+    "parameters": {
+      "condition": "full",
+      "applied": true,
+      "speaker_hp_hz": 103.17675173550455,
+      "speaker_lp_hz": 4935.691673447017,
+      "noise_offset": 861767,
+      "noise_scale": 0.08454889450369266,
+      "snr_db": 27.642721728021506,
+      "noise_redraws": 0,
+      "mic_hp_hz": 78.99901362546856,
+      "mic_lp_hz": 5255.159514110832,
+      "pre_codec_gain": 1.0,
+      "codec_backend": "online",
+      "bitrate_kbps": 24,
+      "output_gain": 1.0
+    },
+    "samples": 32000,
+    "finite": true,
+    "output_peak": 0.6495956182479858
+  }
+]

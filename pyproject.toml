@@ -28,3 +28,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+# Some tests import helpers from scripts/; make the project root importable for plain `pytest`.
+pythonpath = ["."]

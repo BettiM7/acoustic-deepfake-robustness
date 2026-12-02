@@ -6,8 +6,10 @@ import numpy as np
 from scipy.signal import resample_poly
 import soundfile as sf
 
-RATE = 16000
-LENGTH = 32000
+from .config import AUDIO
+
+RATE = int(AUDIO['sample_rate_hz'])
+LENGTH = int(AUDIO['samples'])
 
 
 @dataclass
@@ -37,7 +39,8 @@ def prepare_audio(path, rate: int = RATE, length: int = LENGTH) -> PreparedAudio
     if valid < length:
         x = np.pad(x, (0, length - valid), mode='wrap')
     peak = float(np.max(np.abs(x)))
-    attenuated = peak > .99
-    gain = .99 / peak if attenuated else 1.0
+    ceiling = float(AUDIO['peak_ceiling'])
+    attenuated = peak > ceiling
+    gain = ceiling / peak if attenuated else 1.0
     x = x * gain
     return PreparedAudio(np.asarray(x, dtype=np.float32), valid, length - valid, attenuated, float(gain))

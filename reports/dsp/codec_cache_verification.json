@@ -1,0 +1,12 @@
+{
+  "manifest_sha256": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
+  "training_clips": 4000,
+  "verified_entries": 12000,
+  "bitrates_kbps": [
+    12,
+    24,
+    48
+  ],
+  "ffmpeg_version": "ffmpeg version 8.1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "scope": "Checks source hashes, expected keys, cached sample digests, shapes and peaks; does not rerun Opus."
+}
