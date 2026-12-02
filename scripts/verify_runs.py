@@ -1,0 +1,156 @@
+"""Verify finished training runs against the protocol freeze; never reads held-out audio.
+
+Per run: freeze tag/commit and clean protocol, config/normalization/manifest/lock
+identities, 20 epochs, selected checkpoint = lowest clean-validation loss, last
+checkpoint = final epoch, logged clip order/labels/gates against the seeded streams,
+augmentation applied exactly on gated clips with the condition's parameters logged,
+validation cutoff rule and metrics recomputed from saved scores, and (unless
+--skip-inference) reloading the checkpoint reproduces the clean-validation scores.
+
+Across runs of the same seed: every condition logged the same clips, labels and
+gates in every epoch. Writes reports/pipeline/run_verification.json.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from acoustic_deepfake_robustness.augmentations import epoch_gates
+from acoustic_deepfake_robustness.config import CONFIG, config_digest
+from acoustic_deepfake_robustness.evaluate import metrics, validation_cutoff
+from acoustic_deepfake_robustness.features import LogMel
+from acoustic_deepfake_robustness.model import SpeechCNN
+from acoustic_deepfake_robustness.train import clean_scores, read_manifest
+
+# Parameters each condition must log on an augmented clip.
+REQUIRED = {
+    'room': {'rir_id'},
+    'noise': {'noise_id', 'snr_db', 'noise_offset', 'noise_scale', 'noise_redraws'},
+    'device': {'speaker_hp_hz', 'speaker_lp_hz', 'mic_hp_hz', 'mic_lp_hz'},
+    'codec': {'bitrate_kbps', 'codec_backend'},
+}
+REQUIRED['full'] = set().union(*REQUIRED.values())
+EXPECTED_BACKEND = {'codec': 'cache', 'full': 'online'}
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def order_and_gates(seed, epoch, count):
+    order = np.random.default_rng(np.random.SeedSequence([seed, epoch, 0x4f524445])).permutation(count)
+    return order, epoch_gates(seed, epoch, count).tolist()
+
+
+def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
+    env = json.loads((run / 'environment.json').read_text())
+    condition, seed = env['condition'], env['seed']
+    checks, epoch_digests = {}, []
+    checks['freeze_tag'] = env.get('freeze_tag') == freeze['tag']
+    checks['commit_is_tag'] = env.get('git_commit') == tag_commit
+    checks['git_dirty_false'] = env.get('git_dirty') is False
+    checks['config'] = sha256(run / 'config.yaml') == freeze['config_sha256'] == env['config_sha256']
+    checks['resolved_config'] = env['resolved_config_sha256'] == config_digest(CONFIG)
+    checks['normalization'] = sha256(run / 'normalization.json') == freeze['normalization']['sha256'] == env['normalization_sha256']
+    checks['manifests'] = env['manifest_sha256'] == freeze['manifest_sha256']
+    checks['uv_lock'] = env['uv_lock_sha256'] == freeze['uv_lock_sha256']
+
+    epochs = CONFIG['training']['epochs']
+    history = json.loads((run / 'history.json').read_text())
+    checks['all_epochs'] = [h['epoch'] for h in history] == list(range(1, epochs + 1))
+    best = min(history, key=lambda h: h['validation_loss'])
+    selected = torch.load(run / 'checkpoint.pt', weights_only=True)
+    last = torch.load(run / 'last_checkpoint.pt', weights_only=True)
+    checks['selected_is_lowest_validation_loss'] = (selected['epoch'] == best['epoch'] and
+                                                    selected['role'] == 'selected_lowest_clean_validation_loss')
+    checks['last_is_final_epoch'] = last['epoch'] == epochs and last['role'] == 'last_epoch_descriptive_only'
+
+    labels = {r['path']: int(r['label']) for r in train}
+    logs_ok, applied_ok, params_ok, backend_ok = True, True, True, True
+    applied_count = redraws = 0
+    for epoch in range(epochs):
+        rows = [json.loads(line) for line in (run / f'augmentation_epoch_{epoch + 1:02d}.jsonl').read_text().splitlines()]
+        order, gates = order_and_gates(seed, epoch, len(train))
+        logs_ok &= (len(rows) == len(train) and [r['path'] for r in rows] == [train[i]['path'] for i in order]
+                    and all(r['label'] == labels[r['path']] for r in rows)
+                    and [r['gate'] for r in rows] == gates)
+        applied_ok &= [r['applied'] for r in rows] == [g and condition != 'baseline' for g in gates]
+        for r in rows:
+            if r['applied']:
+                applied_count += 1
+                params_ok &= REQUIRED[condition] <= r.keys()
+                redraws += r.get('noise_redraws', 0)
+                if condition in EXPECTED_BACKEND:
+                    backend_ok &= r.get('codec_backend') == EXPECTED_BACKEND[condition]
+        epoch_digests.append(hashlib.sha256(json.dumps([[r['path'], r['label'], r['gate']] for r in rows]).encode()).hexdigest())
+    checks['order_labels_gates_match_seeded_streams'] = bool(logs_ok)
+    checks['applied_exactly_on_gated_clips'] = bool(applied_ok)
+    checks['condition_parameters_logged'] = bool(params_ok)
+    checks['codec_backend'] = bool(backend_ok)
+
+    with (run / 'validation_scores.csv').open(newline='') as stream:
+        saved = list(csv.DictReader(stream))
+    checks['validation_rows_match_manifest'] = [r['path'] for r in saved] == [r['path'] for r in val]
+    y, s = [int(r['label']) for r in saved], [float(r['score']) for r in saved]
+    saved_metrics = json.loads((run / 'validation_metrics.json').read_text())
+    checks['cutoff_rule'] = validation_cutoff(y, s) == selected['validation_cutoff'] == saved_metrics['cutoff']
+    checks['validation_metrics_recomputed'] = metrics(y, s, saved_metrics['cutoff']) == saved_metrics
+    if inference:
+        model = SpeechCNN()
+        model.load_state_dict(selected['model'])
+        _, again = clean_scores(model, LogMel(), val, data_root, selected['normalization'], CONFIG['training']['batch_size'])
+        checks['reload_reproduces_validation_scores'] = bool(np.allclose(again, s, atol=1e-5))
+    summary = {'condition': condition, 'seed': seed, 'selected_epoch': selected['epoch'],
+               'augmented_clip_epochs': applied_count, 'noise_redraws': redraws,
+               'checks': checks, 'passed': all(checks.values())}
+    return summary, epoch_digests
+
+
+def main(runs_dir, data_root, output, inference):
+    freeze = json.loads(Path('reports/pipeline/protocol_freeze.json').read_text())['current']
+    tag_commit = subprocess.run(['git', 'rev-list', '-n', '1', freeze['tag']], capture_output=True,
+                                text=True, check=True).stdout.strip()
+    train, val = read_manifest('manifests/train.csv'), read_manifest('manifests/validation.csv')
+    torch.set_num_threads(1)
+    results, digests = {}, {}
+    for run in sorted(p for p in runs_dir.iterdir() if (p / 'environment.json').exists()):
+        if not (run / 'history.json').exists() or not (run / 'last_checkpoint.pt').exists():
+            results[run.name] = {'passed': False, 'error': 'incomplete run'}
+            continue
+        try:
+            results[run.name], digests[run.name] = verify_run(run, freeze, tag_commit, train, val, data_root, inference)
+        except (OSError, KeyError, ValueError, json.JSONDecodeError) as exc:
+            results[run.name] = {'passed': False, 'error': f'{type(exc).__name__}: {exc}'}
+        print(f"{run.name}: {'PASS' if results[run.name]['passed'] else 'FAIL'}", flush=True)
+    matched = {}
+    for seed in sorted({r['seed'] for r in results.values() if 'seed' in r}):
+        names = [n for n, r in results.items() if r.get('seed') == seed and n in digests]
+        matched[str(seed)] = {'runs': names, 'same_clips_labels_gates_every_epoch':
+                              len({tuple(digests[n]) for n in names}) == 1}
+    report = {'freeze_tag': freeze['tag'], 'freeze_commit': tag_commit,
+              'scope': 'Training and clean-validation artifacts only; no held-out audio or scores. '
+                       'Initialization equality across conditions is covered by fixture tests, not by saved artifacts.',
+              'inference_rerun': inference, 'runs': results, 'matched_seeds': matched,
+              'all_passed': bool(results) and all(r['passed'] for r in results.values())
+                            and all(m['same_clips_labels_gates_every_epoch'] for m in matched.values())}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2) + '\n')
+    print(f"All passed: {report['all_passed']} ({len(results)} runs) -> {output}")
+    for seed, m in matched.items():
+        print(f"seed {seed}: {len(m['runs'])} runs, matched clips/labels/gates: {m['same_clips_labels_gates_every_epoch']}")
+    return report['all_passed']
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--runs', type=Path, default=Path('runs'))
+    parser.add_argument('--data-root', type=Path, default=Path('data'))
+    parser.add_argument('--output', type=Path, default=Path('reports/pipeline/run_verification.json'))
+    parser.add_argument('--skip-inference', action='store_true', help='Skip reloading checkpoints to rescore clean validation')
+    args = parser.parse_args()
+    raise SystemExit(0 if main(args.runs, args.data_root, args.output, not args.skip_inference) else 1)

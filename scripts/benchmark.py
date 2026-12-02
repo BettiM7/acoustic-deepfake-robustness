@@ -17,6 +17,7 @@ from acoustic_deepfake_robustness.assets import load_asset_pools
 from acoustic_deepfake_robustness.augmentations import (
     augment, device_filter, noise_mix, opus_roundtrip, parameter_rng, room,
 )
+from acoustic_deepfake_robustness.codec_cache import ffmpeg_build, load_variant
 from acoustic_deepfake_robustness.data import prepare_audio
 from acoustic_deepfake_robustness.config import AUDIO, AUGMENTATION, OPUS, CONFIG_PATH
 
@@ -24,7 +25,8 @@ from acoustic_deepfake_robustness.config import AUDIO, AUGMENTATION, OPUS, CONFI
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-root', type=Path, default=Path('data'))
-    parser.add_argument('--clips-per-class', type=int, default=6)
+    parser.add_argument('--clips-per-class', type=int, default=20)
+    parser.add_argument('--cache', type=Path, default=Path('data/codec_cache'))
     args = parser.parse_args()
     if not 1 <= args.clips_per_class <= 20:
         raise ValueError('Choose 1–20 clips per class')
@@ -50,27 +52,30 @@ def main():
     microphone_lp = float(np.mean(AUGMENTATION['microphone_lowpass_hz']))
     snr = float(np.mean(AUGMENTATION['noise_snr_db']))
     bitrate = OPUS['bitrates_kbps'][len(OPUS['bitrates_kbps']) // 2]
+    build = ffmpeg_build()
 
-    def full(x, valid):
+    def full(x, valid, source):
         return augment(x, rate, valid, 'full', True, rng, rir=rir, noise=noise)
 
     stages = {
-        'speaker': lambda x, valid: (device_filter(x, rate, speaker_hp, speaker_lp), {}),
-        'room': lambda x, valid: (room(x, rir), {}),
-        'noise': lambda x, valid: noise_mix(x, noise, snr, valid, noise_rng),
-        'microphone': lambda x, valid: (device_filter(x, rate, microphone_hp, microphone_lp), {}),
-        'device_pair': lambda x, valid: (device_filter(device_filter(x, rate, speaker_hp, speaker_lp), rate, microphone_hp, microphone_lp), {}),
-        f'opus_{bitrate}kbps': lambda x, valid: (opus_roundtrip(x, rate, bitrate), {}),
+        'speaker': lambda x, valid, source: (device_filter(x, rate, speaker_hp, speaker_lp), {}),
+        'room': lambda x, valid, source: (room(x, rir), {}),
+        'noise': lambda x, valid, source: noise_mix(x, noise, snr, valid, noise_rng),
+        'microphone': lambda x, valid, source: (device_filter(x, rate, microphone_hp, microphone_lp), {}),
+        'device_pair': lambda x, valid, source: (device_filter(device_filter(x, rate, speaker_hp, speaker_lp), rate, microphone_hp, microphone_lp), {}),
+        f'opus_{bitrate}kbps': lambda x, valid, source: (opus_roundtrip(x, rate, bitrate), {}),
+        # How the codec-only condition trains: read and hash-check a precomputed variant.
+        f'opus_{bitrate}kbps_cache_load': lambda x, valid, source: (load_variant(args.cache, x, source, bitrate, build), {}),
         'full_chain_online': full,
     }
     records = []
     for name, fn in stages.items():
         # Two untimed runs after all audio has been loaded.
-        for _, audio in clips[:2]:
-            fn(audio.waveform, audio.valid_samples)
+        for source, audio in clips[:2]:
+            fn(audio.waveform, audio.valid_samples, source)
         for source, audio in clips:
             start = time.perf_counter()
-            result, info = fn(audio.waveform, audio.valid_samples)
+            result, info = fn(audio.waveform, audio.valid_samples, source)
             elapsed_ms = (time.perf_counter() - start) * 1000
             if len(result) != len(audio.waveform) or not np.isfinite(result).all():
                 raise ValueError(f'Invalid {name} result for {source}')
@@ -101,7 +106,7 @@ def main():
                 'full_chain_pre_codec_attenuated': sum(r['pre_codec_gain'] < 1 for r in full_rows),
                 'full_chain_output_attenuated': sum(r['output_gain'] < 1 for r in full_rows),
                 'median_ms_per_2s_clip': summary,
-                'scope': f'Preloaded clean training clips and reviewed assets; forced augmentation, perf_counter; excludes file loading and features. Opus includes FFmpeg startup and pipe I/O. Full chain uses online Opus; standalone Opus is {bitrate} kbps. Fixed midpoint filter settings and {snr:g} dB SNR; full-chain parameters are sampled with seed 42.'}
+                'scope': f'Preloaded clean training clips and reviewed assets; forced augmentation, perf_counter; excludes file loading and features. Opus includes FFmpeg startup and pipe I/O. Full chain uses online Opus; standalone Opus is {bitrate} kbps. The cache-load stage reads and hash-checks the precomputed codec-only variant, as codec-only training does, including disk I/O. Fixed midpoint filter settings and {snr:g} dB SNR; full-chain parameters are sampled with seed 42.'}
     out = Path('reports/dsp')
     with (out / 'augmentation_timing_samples.csv').open('w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=records[0].keys())

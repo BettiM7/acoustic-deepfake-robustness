@@ -1,0 +1,13 @@
+label,comparison,median_rms_change_db
+real,replay_vs_clean_test_unpaired,5.9711991866749035
+real,room_vs_clean_train_paired,-0.5847605824107891
+real,noise_vs_clean_train_paired,0.00949160508358915
+real,device_vs_clean_train_paired,-1.4733151100823108
+real,codec_vs_clean_train_paired,-0.3475239990811918
+real,full_vs_clean_train_paired,-3.1954270879306534
+fake,replay_vs_clean_test_unpaired,5.706076562025435
+fake,room_vs_clean_train_paired,-0.4835756197909209
+fake,noise_vs_clean_train_paired,0.002768603579291984
+fake,device_vs_clean_train_paired,-1.6906736319763844
+fake,codec_vs_clean_train_paired,-0.2007199116417766
+fake,full_vs_clean_train_paired,-2.17645306887081

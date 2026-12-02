@@ -1,0 +1,10 @@
+{
+  "checkpoint_sha256": "1e0d689c881cce0c0f5363c5b994e863f9b92474bb45753f107b83a891a8efb4",
+  "manifest_name": "clean_test.csv",
+  "manifest_sha256": "9f2e026eac747cd092424888d0f7c74007d7108bbdde8a2bfc1aefa509288470",
+  "config_sha256": "cfbfcbe76ae20d5de610f76c8366cf3d082fd7b70cc3fc23c18b19d2a779b317",
+  "checkpoint_epoch": 14,
+  "freeze_tag": "protocol-freeze-20261202-r2",
+  "freeze_commit": "a3a736615bcda6ecca9842b5eaafdcf2dd5f5808",
+  "checkpoint_role": "selected_lowest_clean_validation_loss"
+}

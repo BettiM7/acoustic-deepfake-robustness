@@ -8,23 +8,24 @@
     "MKL_NUM_THREADS": "unset",
     "OPENBLAS_NUM_THREADS": "unset"
   },
-  "clips_per_class": 6,
+  "clips_per_class": 20,
   "warmup_per_stage": 2,
   "rir_id": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
   "noise_id": "musan/noise/free-sound/noise-free-sound-0030.wav",
   "training_manifest_sha256": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
   "asset_manifest_sha256": "a22d96cdb8f2a8a6a0b779046a71c29176b70226d8dc342110f2bddb845180cd",
-  "config_sha256": "73915313c87494ea4bdabab66850a351255ca56c2967dc2b5f7ac13c7e1df35d",
-  "full_chain_pre_codec_attenuated": 1,
-  "full_chain_output_attenuated": 0,
+  "config_sha256": "cfbfcbe76ae20d5de610f76c8366cf3d082fd7b70cc3fc23c18b19d2a779b317",
+  "full_chain_pre_codec_attenuated": 6,
+  "full_chain_output_attenuated": 3,
   "median_ms_per_2s_clip": {
-    "speaker": 0.38049998693168163,
-    "room": 0.5794590106233954,
-    "noise": 0.23293745471164584,
-    "microphone": 0.3793959622271359,
-    "device_pair": 0.7455624872818589,
-    "opus_24kbps": 58.3091244334355,
-    "full_chain_online": 61.180333548691124
+    "speaker": 0.37391704972833395,
+    "room": 0.5922705167904496,
+    "noise": 0.2386040287092328,
+    "microphone": 0.37314603105187416,
+    "device_pair": 0.7496040198020637,
+    "opus_24kbps": 55.384354025591165,
+    "opus_24kbps_cache_load": 0.6528960075229406,
+    "full_chain_online": 59.031062526628375
   },
-  "scope": "Preloaded clean training clips and reviewed assets; forced augmentation, perf_counter; excludes file loading and features. Opus includes FFmpeg startup and pipe I/O. Full chain uses online Opus; standalone Opus is 24 kbps. Fixed midpoint filter settings and 20 dB SNR; full-chain parameters are sampled with seed 42."
+  "scope": "Preloaded clean training clips and reviewed assets; forced augmentation, perf_counter; excludes file loading and features. Opus includes FFmpeg startup and pipe I/O. Full chain uses online Opus; standalone Opus is 24 kbps. The cache-load stage reads and hash-checks the precomputed codec-only variant, as codec-only training does, including disk I/O. Fixed midpoint filter settings and 20 dB SNR; full-chain parameters are sampled with seed 42."
 }

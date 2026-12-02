@@ -84,6 +84,31 @@ uv run --locked python -m acoustic_deepfake_robustness.train train \
   --condition baseline --seed 0 --output runs/baseline_seed0 --freeze-tag TAG
 ```
 
+To run every condition and seed, use the runner. It checks the freeze tag first,
+skips runs already complete at that tag, and stops (without deleting anything) if a
+run folder is incomplete or from another tag; move such a folder aside and rerun.
+Each run is a separate training process, so its tqdm progress bar shows as usual.
+It finishes by running `scripts/verify_runs.py`. Preview with `--dry-run`:
+
+```sh
+uv run --locked python scripts/run_experiments.py
+```
+
+After training, score the held-out sets (requires `reports/analysis_plan.md`, a passed run
+verification and the freeze tag at HEAD), verify the saved scores, then build tables and figures.
+`analyze.py signals` needs no scores (spectral shift and shortcut check):
+
+```sh
+uv run --locked python scripts/score_runs.py
+uv run --locked python scripts/verify_scores.py
+uv run --locked python scripts/analyze.py results
+uv run --locked python scripts/analyze.py signals
+```
+
+`scripts/verify_runs.py` can also be run on its own at any time; it checks each run
+against the freeze record and that all conditions of a seed saw the same clips,
+labels and gates, and writes `reports/pipeline/run_verification.json`.
+
 A run directory holds copies and hashes of the config (YAML and resolved values) and
 all manifests, the normalization file, `environment.json` (software versions, CPU,
 git commit, tags at HEAD, freeze tag, a protocol dirty flag with the changed paths, and a count of other changes), per-epoch augmentation logs with every clip's gate and

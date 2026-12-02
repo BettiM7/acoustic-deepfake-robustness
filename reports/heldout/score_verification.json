@@ -1,0 +1,1414 @@
+{
+  "freeze_tag": "protocol-freeze-20261202-r2",
+  "freeze_commit": "a3a736615bcda6ecca9842b5eaafdcf2dd5f5808",
+  "scope": "Saved scores, metrics and provenance only; inference is not rerun and training is not reconstructed.",
+  "exclusions_applied": [],
+  "analysis_plan_unchanged_since_scoring": true,
+  "outputs": {
+    "baseline_seed0/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed0/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed0/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed0/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed0/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed0/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed0/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed0/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed0/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed0/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed0/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed0/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed0/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed0/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed0/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed0/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed0/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed0/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed0/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed0/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed0/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed0/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed0/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed0/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed42/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed42/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed42/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed42/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed42/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed42/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed42/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed42/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed42/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed42/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed42/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed42/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed42/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed42/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed42/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed42/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed42/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed42/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed42/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed42/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed42/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed42/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed42/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed42/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed1234/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed1234/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed1234/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "baseline_seed1234/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed1234/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed1234/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed1234/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "room_seed1234/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed1234/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed1234/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed1234/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "noise_seed1234/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed1234/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed1234/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed1234/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "device_seed1234/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed1234/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed1234/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed1234/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "codec_seed1234/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed1234/selected_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed1234/selected_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "cutoff_matches_saved_validation_metrics": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed1234/last_clean_test": {
+      "clips": 1088,
+      "fake": 544,
+      "real": 544,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    },
+    "full_seed1234/last_replay_test": {
+      "clips": 816,
+      "fake": 408,
+      "real": 408,
+      "checks": {
+        "rows_match_manifest_order": true,
+        "labels_match_manifest": true,
+        "scores_finite": true,
+        "no_excluded_paths": true,
+        "checkpoint_hash": true,
+        "checkpoint_role": true,
+        "checkpoint_epoch": true,
+        "manifest_hash": true,
+        "freeze": true,
+        "cutoff_is_checkpoint_validation_cutoff": true,
+        "metrics_recomputed": true
+      },
+      "passed": true
+    }
+  },
+  "all_passed": true
+}

@@ -1,0 +1,45 @@
+# Proposed protocol; freeze is a separate step before held-out evaluation.
+audio:
+  sample_rate_hz: 16000
+  samples: 32000
+  peak_ceiling: 0.99
+augmentation:
+  gate_probability: 0.5
+  rir_onset_peak_fraction: 0.01
+  noise_snr_db: [10, 30]
+  # Noise crops quieter than this (mean power over the clip's valid part) are re-drawn:
+  # scaling near-digital-silence to the target SNR would inject amplified quantization noise.
+  noise_min_power_dbfs: -60
+  noise_max_redraws: 32
+  speaker_highpass_hz: [100, 300]
+  speaker_lowpass_hz: [3500, 7000]
+  microphone_highpass_hz: [50, 150]
+  microphone_lowpass_hz: [5000, 7800]
+  opus:
+    bitrates_kbps: [12, 24, 48]
+    vbr: 'on'
+    application: audio
+    frame_duration_ms: 20
+    compression_level: 10
+features:
+  window_samples: 400
+  hop_samples: 160
+  fft_samples: 512
+  mel_bins: 80
+  min_hz: 0
+  max_hz: 8000
+  log_floor: 1.0e-10
+model:
+  channels: [16, 32, 64]
+training:
+  optimizer: Adam
+  learning_rate: 0.001
+  batch_size: 64
+  epochs: 20
+  seeds: [0, 42, 1234]
+  checkpoint: lowest_clean_validation_loss
+evaluation:
+  positive_class: fake
+  primary_metric: eer
+  secondary_metric: roc_auc
+  threshold: clean_validation_closest_fpr_fnr_higher_cutoff_on_ties

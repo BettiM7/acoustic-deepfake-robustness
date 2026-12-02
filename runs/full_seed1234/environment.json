@@ -1,0 +1,36 @@
+{
+  "python": "3.12.16",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "cpu": "Apple M4 Pro",
+  "torch": "2.15.0",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "soundfile": "0.14.0",
+  "torch_threads": 10,
+  "git_commit": "a3a736615bcda6ecca9842b5eaafdcf2dd5f5808",
+  "git_tags_at_head": [
+    "protocol-freeze-20261202-r2"
+  ],
+  "git_dirty": false,
+  "git_protocol_changes": [],
+  "git_other_changes": 138,
+  "uv_lock_sha256": "2869648e2f0132a7c4fb1f7776e28e5ba559f9761935e96357868512d8769850",
+  "freeze_tag": "protocol-freeze-20261202-r2",
+  "freeze_commit": "a3a736615bcda6ecca9842b5eaafdcf2dd5f5808",
+  "ffmpeg": "ffmpeg version 8.1 Copyright (c) 2000-2026 the FFmpeg developers\nbuilt with Apple clang version 21.0.0 (clang-2100.0.123.102)\nconfiguration: --prefix=/opt/homebrew/Cellar/ffmpeg/8.1 --enable-shared --enable-pthreads --enable-version3 --cc=clang --host-cflags= --host-ldflags= --enable-ffplay --enable-gpl --enable-libsvtav1 --enable-libopus --enable-libx264 --enable-libmp3lame --enable-libdav1d --enable-libvmaf --enable-libvpx --enable-libx265 --enable-openssl --enable-videotoolbox --enable-audiotoolbox --enable-neon\nlibavutil      60. 26.100 / 60. 26.100\nlibavcodec     62. 28.100 / 62. 28.100\nlibavformat    62. 12.100 / 62. 12.100\nlibavdevice    62.  3.100 / 62.  3.100\nlibavfilter    11. 14.100 / 11. 14.100\nlibswscale      9.  5.100 /  9.  5.100\nlibswresample   6.  3.100 /  6.  3.100\n\nExiting with exit code 0",
+  "manifest_sha256": {
+    "augmentation_assets.csv": "a22d96cdb8f2a8a6a0b779046a71c29176b70226d8dc342110f2bddb845180cd",
+    "clean_test.csv": "9f2e026eac747cd092424888d0f7c74007d7108bbdde8a2bfc1aefa509288470",
+    "exclusions.csv": "d1551e208269aee28abe97af78fd4f27ecfb6e656e98e06384506702de26a627",
+    "replay_test.csv": "c154c951f2ed2d1c2b79dec2c4d3e59faafe871423c990be092a9489dc3d16f8",
+    "train.csv": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
+    "validation.csv": "b06baf87f7db6e490cdc7afdfe58b04d741e992de296486fa44cdc4a910063bd"
+  },
+  "seed": 1234,
+  "condition": "full",
+  "config_sha256": "cfbfcbe76ae20d5de610f76c8366cf3d082fd7b70cc3fc23c18b19d2a779b317",
+  "resolved_config_sha256": "8e1ea0b7470189437188fb5967b7b6c4bb2e4c8483428530dd7e24e0d1fa67ff",
+  "normalization_sha256": "27466b3301d42fa71cb0106451640c7c7b9cb308f25f40d044847313a4a02064",
+  "wandb_run_id": "5jyapo9l",
+  "wandb_project": "aurigin-acoustic-augmentation"
+}

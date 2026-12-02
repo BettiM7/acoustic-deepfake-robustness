@@ -1,0 +1,120 @@
+"""Train every condition and seed at the protocol freeze, skipping finished runs.
+
+Each run is a separate `python -m acoustic_deepfake_robustness.train` process, so
+runs share nothing in memory. Before starting, the freeze tag is checked against
+HEAD and every existing run folder is classified:
+
+- complete: all epochs, both checkpoints, trained at this freeze tag -> skipped;
+- incomplete (e.g. interrupted) or trained at another tag -> the script stops and
+  names the folder. It never deletes or overwrites runs; move the folder aside
+  yourself (e.g. into archive/) and start again.
+
+After training, scripts/verify_runs.py checks all runs (disable with --no-verify).
+Never reads held-out audio.
+"""
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+from acoustic_deepfake_robustness.config import CONFIG
+from acoustic_deepfake_robustness.train import verify_freeze
+
+CONDITIONS = ('baseline', 'room', 'noise', 'device', 'codec', 'full')
+
+
+def run_status(run: Path, freeze_tag: str, epochs: int) -> str:
+    """'missing', 'complete', 'incomplete' or 'other_freeze' for one run folder."""
+    if not run.exists():
+        return 'missing'
+    try:
+        env = json.loads((run / 'environment.json').read_text())
+        history = json.loads((run / 'history.json').read_text())
+        last = torch.load(run / 'last_checkpoint.pt', weights_only=True)
+    except (OSError, ValueError, RuntimeError):
+        return 'incomplete'
+    if env.get('freeze_tag') != freeze_tag:
+        return 'other_freeze'
+    finished = (len(history) == epochs and last.get('epoch') == epochs
+                and (run / 'checkpoint.pt').exists())
+    return 'complete' if finished else 'incomplete'
+
+
+def plan(runs_dir, seeds, conditions, freeze_tag, epochs):
+    todo, done, blocked = [], [], []
+    for seed in seeds:
+        for condition in conditions:
+            run = runs_dir / f'{condition}_seed{seed}'
+            status = run_status(run, freeze_tag, epochs)
+            if status == 'missing':
+                todo.append((seed, condition, run))
+            elif status == 'complete':
+                done.append(run)
+            else:
+                blocked.append((run, status))
+    return todo, done, blocked
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--freeze-tag', default=None,
+                        help='Defaults to the current tag in reports/pipeline/protocol_freeze.json')
+    parser.add_argument('--seeds', type=int, nargs='+', default=CONFIG['training']['seeds'])
+    parser.add_argument('--conditions', nargs='+', choices=CONDITIONS, default=list(CONDITIONS))
+    parser.add_argument('--data-root', type=Path, default=Path('data'))
+    parser.add_argument('--cache', type=Path, default=Path('data/codec_cache'))
+    parser.add_argument('--normalization', type=Path, default=Path('runs/normalization_v3.json'))
+    parser.add_argument('--runs', type=Path, default=Path('runs'))
+    parser.add_argument('--wandb-project', help='Opt-in W&B logging, passed to every run')
+    parser.add_argument('--dry-run', action='store_true', help='Only show what would run')
+    parser.add_argument('--no-verify', action='store_true', help='Skip scripts/verify_runs.py at the end')
+    args = parser.parse_args()
+
+    tag = args.freeze_tag or json.loads(Path('reports/pipeline/protocol_freeze.json').read_text())['current']['tag']
+    verify_freeze(tag)  # fail fast instead of at the first run
+    epochs = CONFIG['training']['epochs']
+    todo, done, blocked = plan(args.runs, args.seeds, args.conditions, tag, epochs)
+    print(f'Freeze {tag}: {len(done)} complete, {len(todo)} to run, {len(blocked)} blocked')
+    for run in done:
+        print(f'  skip     {run}')
+    for _, _, run in todo:
+        print(f'  pending  {run}')
+    if blocked:
+        for run, status in blocked:
+            print(f'  BLOCKED  {run} ({status}): move it aside, e.g. into archive/, then rerun')
+        sys.exit(1)
+    if args.dry_run:
+        return
+
+    for index, (seed, condition, run) in enumerate(todo, 1):
+        print(f'[{index}/{len(todo)}] {condition} seed {seed} -> {run}', flush=True)
+        command = [sys.executable, '-m', 'acoustic_deepfake_robustness.train', 'train',
+                   '--data-root', str(args.data_root), '--normalization', str(args.normalization),
+                   '--condition', condition, '--seed', str(seed), '--output', str(run),
+                   '--freeze-tag', tag]
+        if condition == 'codec':
+            command += ['--cache', str(args.cache)]
+        if args.wandb_project:
+            command += ['--wandb-project', args.wandb_project]
+        start = time.perf_counter()
+        result = subprocess.run(command)
+        if result.returncode != 0:
+            sys.exit(f'Training failed for {run} (exit {result.returncode}); its folder is incomplete. '
+                     'Move it aside before rerunning.')
+        if run_status(run, tag, epochs) != 'complete':
+            sys.exit(f'{run} finished but is not complete; stopping.')
+        print(f'  done in {(time.perf_counter() - start) / 60:.1f} min', flush=True)
+
+    if not args.no_verify:
+        verified = subprocess.run([sys.executable, 'scripts/verify_runs.py', '--runs', str(args.runs),
+                                   '--data-root', str(args.data_root)])
+        if verified.returncode != 0:
+            sys.exit('Run verification failed; see reports/pipeline/run_verification.json')
+
+
+if __name__ == '__main__':
+    main()

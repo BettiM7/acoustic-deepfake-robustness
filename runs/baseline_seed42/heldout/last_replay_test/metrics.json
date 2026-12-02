@@ -1,0 +1,8 @@
+{
+  "eer": 0.29411764705882354,
+  "roc_auc": 0.78125,
+  "balanced_accuracy": 0.5,
+  "fake_as_real": 1.0,
+  "real_as_fake": 0.0,
+  "cutoff": -1.5668866634368896
+}
