@@ -47,7 +47,7 @@ def test_audit_end_to_end_on_synthetic_fixtures(tmp_path):
                 sf.write(data / name, .2 * np.sin(2 * np.pi * (400 + 300 * label) * t), 16000)
                 writer.writerow({'path': name, 'label': label})
     audit.run(data, manifests, tmp_path / 'reports')
-    with (tmp_path / 'reports/shortcut_auc.csv').open() as f:
+    with (tmp_path / 'reports/audit/shortcut_auc.csv').open() as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == len(audit.MEASURES) * 2
     assert (tmp_path / 'reports/eda/window_comparison.png').is_file()

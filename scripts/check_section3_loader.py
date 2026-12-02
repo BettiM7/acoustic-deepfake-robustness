@@ -1,4 +1,7 @@
-"""Short real-training-clip integration check; never reads held-out audio."""
+"""Superseded by scripts/smoke_section4.py, which checks the same clips through all six
+conditions and also trains, reloads and validates; its report was removed as redundant.
+
+Short real-training-clip integration check; never reads held-out audio."""
 import argparse
 import hashlib
 import json

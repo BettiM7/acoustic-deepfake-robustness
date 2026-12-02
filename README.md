@@ -1,14 +1,14 @@
 # Acoustic deepfake robustness
 
-This CPU-oriented study asks whether physical acoustic augmentation helps classify the **origin** of speech after re-recording. Human speech is real and synthetic speech is fake, including after playback; fake is the positive class. Playback itself is not the label. The experiment has not yet been run.
+This CPU-oriented study asks whether physical acoustic augmentation helps classify the **origin** of speech after re-recording. Human speech is real and synthetic speech is fake, including after playback; fake is the positive class. Playback itself is not the label. Progress and verified results are tracked in `TODO.md`; reports live in `reports/` (see the table below).
 
 ## Environment
 
 Python 3.12 and FFmpeg with `libopus` are required. The locked environment can be installed with `uv sync --locked`; alternatively, use `python -m pip install -r requirements.txt` in a Python 3.12 virtual environment. `requirements.txt` is exported from `uv.lock` and includes development test dependencies. FFmpeg is a system dependency and is not installed by pip. Regenerate the export with `uv export --locked --no-emit-project --group dev --no-hashes -o requirements.txt` after changing dependencies.
 
-Audio and augmentation defaults are in `configs/experiment.yaml`; model and
-training settings will be added in section 3. Changing codec-related settings
-changes the cache identity and requires rebuilding affected entries before use.
+All audio, augmentation, feature, model, training and evaluation settings are in
+`configs/experiment.yaml`. Changing codec-related settings changes the cache
+identity and requires rebuilding affected entries before use.
 
 ## Initial inventory
 
@@ -28,7 +28,7 @@ The local inventory and its provenance limitations are described in `reports/inv
 MPLCONFIGDIR=/tmp/aurigin-matplotlib uv run --locked python scripts/audit_dataset.py --data-root data
 ```
 
-It writes per-clip measurements, AUCs, plots and supporting EDA data under `reports/`. The section remains incomplete until the outputs and limitations are reviewed.
+It writes the shortcut audit (per-clip measures, AUCs, distributions, preprocessing counts) to `reports/audit/` and the feature-choice EDA to `reports/eda/`.
 
 Verify the saved inventory, manifest membership, preprocessing counts and shortcut AUCs without rereading raw audio with `uv run --locked python scripts/verify_audit.py`. This does not independently rerun the DSP or verify the raw audio.
 
@@ -47,8 +47,8 @@ can be restarted. The script verifies each original waveform against the trainin
 manifest and fails on a codec or cache error. This cache is only for codec-only
 augmentation. The full chain must encode after its freshly sampled acoustic
 effects; applying these cached clean-clip outputs there would change the chain.
-The augmentation API supports a codec-only cache loader; the future training loop
-must pass the appropriate loader for each clip. Full-chain codec processing is online.
+Training passes a per-clip cache loader for the codec-only condition; full-chain
+codec processing is online.
 
 For a full read-only coverage and integrity check, run:
 
@@ -58,3 +58,62 @@ For a full read-only coverage and integrity check, run:
 
 It checks source hashes, cache keys, array checksums and unexpected entries, and
 writes a report on success. It does not independently regenerate codec outputs.
+
+## Training and evaluation
+
+Long runs are handed to the user (see `AGENTS.md`). Fit the scalar log-mel
+normalization **once**, on the clean training manifest only, and pass the same file
+to every condition and seed:
+
+```sh
+uv run --locked python -m acoustic_deepfake_robustness.train fit-normalization \
+  --data-root data --output runs/normalization_v3.json
+```
+
+Train one condition and seed (`--cache data/codec_cache` is required for `codec`):
+
+```sh
+uv run --locked python -m acoustic_deepfake_robustness.train train \
+  --data-root data --normalization runs/normalization_v3.json \
+  --condition baseline --seed 0 --output runs/baseline_seed0
+```
+
+A run directory holds copies and hashes of the config (YAML and resolved values) and
+all manifests, the normalization file, `environment.json` (software versions, CPU,
+git commit and a dirty flag), per-epoch augmentation logs with every clip's gate and
+sampled parameters, `history.json`, clean-validation scores and metrics,
+`checkpoint.pt` (lowest clean-validation loss, the only one used for results) and
+`last_checkpoint.pt` (final epoch, kept only for the optional descriptive note in
+section 6). Every audio read is checked against its manifest hash. Existing run
+directories are never overwritten.
+
+W&B logging is opt-in: add `--wandb-project NAME` (and optionally `--wandb-entity`).
+It sends per-epoch training and validation losses only; local run files remain the
+record. Without the flag nothing is sent.
+
+Score a selected checkpoint on a held-out set only after the tagged protocol freeze:
+
+```sh
+uv run --locked python -m acoustic_deepfake_robustness.evaluate \
+  --checkpoint runs/baseline_seed0/checkpoint.pt --manifest manifests/replay_test.csv \
+  --data-root data --output runs/baseline_seed0/replay
+```
+
+Scoring checks the configuration and manifest identities against the checkpoint,
+known train/validation/test overlap and explicit exclusions; it does not check the
+git tag or prove the absence of unknown source overlap. EER is computed from each
+set's own scores and is not a decision rule. Balanced accuracy and both error types
+use the clean-validation cutoff: the observed score where false-positive and
+false-negative rates are closest, taking the higher cutoff on ties. Fake is positive.
+
+Model size and timing: `uv run --locked python scripts/measure_model.py`.
+
+## Reports
+
+| Folder | Contents |
+|---|---|
+| `reports/inventory/` | Decoded-audio inventory, duplicate groups, provenance notes |
+| `reports/eda/` | Feature-choice EDA (`feature_choices.md`) with figures and data |
+| `reports/audit/` | Shortcut audit and preprocessing counts |
+| `reports/dsp/` | Augmentation assets, signal effects, timing (`README.md`) |
+| `reports/pipeline/` | Normalization, model measurement, smoke run, freeze record, run verifications |

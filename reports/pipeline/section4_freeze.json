@@ -1,0 +1,17 @@
+{
+  "tag": "protocol-freeze-20261202",
+  "commit": "96d5ee633787fd228dfce8c94487af43935d450c",
+  "config_sha256": "cfbfcbe76ae20d5de610f76c8366cf3d082fd7b70cc3fc23c18b19d2a779b317",
+  "uv_lock_sha256": "d55a3db5adfc740fc0251109a0ba207507ba4944bc270b3fc94726cc399b8054",
+  "manifest_sha256": {
+    "augmentation_assets.csv": "a22d96cdb8f2a8a6a0b779046a71c29176b70226d8dc342110f2bddb845180cd",
+    "clean_test.csv": "9f2e026eac747cd092424888d0f7c74007d7108bbdde8a2bfc1aefa509288470",
+    "exclusions.csv": "d1551e208269aee28abe97af78fd4f27ecfb6e656e98e06384506702de26a627",
+    "replay_test.csv": "c154c951f2ed2d1c2b79dec2c4d3e59faafe871423c990be092a9489dc3d16f8",
+    "train.csv": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
+    "validation.csv": "b06baf87f7db6e490cdc7afdfe58b04d741e992de296486fa44cdc4a910063bd"
+  },
+  "normalization_sha256": "27466b3301d42fa71cb0106451640c7c7b9cb308f25f40d044847313a4a02064",
+  "smoke_report_sha256": "4c7c032a3b375bf88749392e15ba7f7172b568b894bd13688ce9d210058ad4e4",
+  "scope": "Protocol files match the tagged commit. Smoke report and its script are local untracked files; no held-out scores viewed."
+}

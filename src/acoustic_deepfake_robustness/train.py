@@ -1,5 +1,6 @@
 """Train one condition; held-out scoring is intentionally a separate operation."""
 import argparse
+from contextlib import ExitStack
 import csv
 import hashlib
 import json
@@ -13,6 +14,7 @@ import scipy
 import soundfile
 import torch
 from torch import nn
+from tqdm import tqdm
 
 from .assets import load_asset_pools
 from .augmentations import augment_from_pools, epoch_gates, parameter_rng
@@ -150,7 +152,8 @@ def prepare_normalization(root, train_manifest, output):
     return artifact
 
 
-def train(root, cache, output, condition, seed, normalization_path, manifest_dir=Path('manifests')):
+def train(root, cache, output, condition, seed, normalization_path, manifest_dir=Path('manifests'),
+          *, wandb_project=None, wandb_entity=None):
     if condition not in ('baseline', 'room', 'noise', 'device', 'codec', 'full'):
         raise ValueError('Unknown condition')
     root, output, manifest_dir = Path(root), Path(output), Path(manifest_dir)
@@ -202,45 +205,65 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
     loss_fn = nn.BCEWithLogitsLoss()
     batch_size = CONFIG['training']['batch_size']
     history, best = [], float('inf')
-    for epoch in range(CONFIG['training']['epochs']):
-        model.train()
-        loss_sum, count = 0., 0
-        examples = epoch_examples(train_rows, root, condition, seed, epoch, rirs, noises, cache, build)
-        log_path = output / f'augmentation_epoch_{epoch + 1:02d}.jsonl'
-        for chunk in batches(examples, batch_size):
-            with log_path.open('a') as log:
-                for row, _, gate, info in chunk:
-                    log.write(json.dumps({'path': row['path'], 'label': int(row['label']),
-                                          'gate': gate, **info}) + '\n')
-            waves = torch.from_numpy(np.stack([entry[1] for entry in chunk]).astype('float32'))
-            labels = torch.tensor([int(entry[0]['label']) for entry in chunk], dtype=torch.float32)
-            x = ((feature(waves) - norm['mean']) / norm['std']).unsqueeze(1)
-            optimizer.zero_grad()
-            loss = loss_fn(model(x), labels)
-            loss.backward()
-            optimizer.step()
-            loss_sum += loss.item() * len(chunk)
-            count += len(chunk)
-        labels, scores = clean_scores(model, feature, val_rows, root, norm, batch_size)
-        val_loss = loss_fn(torch.tensor(scores), torch.tensor(labels, dtype=torch.float32)).item()
-        history.append({'epoch': epoch + 1, 'train_loss': loss_sum / count, 'validation_loss': val_loss})
-        (output / 'history.json').write_text(json.dumps(history, indent=2))
-        cutoff = validation_cutoff(labels, scores)
-        state = {'model': model.state_dict(), 'normalization': norm, 'epoch': epoch + 1,
-                 'validation_cutoff': cutoff, 'config_sha256': config_hash,
-                 'resolved_config_sha256': config_digest(CONFIG),
-                 'manifest_sha256': identities}
-        # The last epoch is kept only as a descriptive side note (e.g. replay result
-        # without clean-validation selection); it is never used to select anything.
-        torch.save({**state, 'role': 'last_epoch_descriptive_only'}, output / 'last_checkpoint.pt')
-        if val_loss < best:
-            best = val_loss
-            torch.save({**state, 'role': 'selected_lowest_clean_validation_loss'}, output / 'checkpoint.pt')
-            (output / 'validation_metrics.json').write_text(
-                json.dumps(metrics(labels, scores, cutoff), indent=2, allow_nan=False))
-            with (output / 'validation_scores.csv').open('w', newline='') as f:
-                writer = csv.writer(f); writer.writerow(['path', 'label', 'score'])
-                writer.writerows((r['path'], label, score) for r, label, score in zip(val_rows, labels, scores))
+    with ExitStack() as stack:
+        run = None
+        if wandb_project is not None:
+            import wandb
+            run = stack.enter_context(wandb.init(
+                project=wandb_project, entity=wandb_entity,
+                name=f'{condition}-seed-{seed}',
+                config={'condition': condition, 'seed': seed, 'experiment': CONFIG,
+                        'manifest_sha256': identities, 'config_sha256': config_hash},
+                settings=wandb.Settings(console='off')))
+            environment['wandb_run_id'] = run.id
+            environment['wandb_project'] = wandb_project
+            (output / 'environment.json').write_text(json.dumps(environment, indent=2))
+        for epoch in range(CONFIG['training']['epochs']):
+            model.train()
+            loss_sum, count = 0., 0
+            examples = epoch_examples(train_rows, root, condition, seed, epoch, rirs, noises, cache, build)
+            log_path = output / f'augmentation_epoch_{epoch + 1:02d}.jsonl'
+            progress = tqdm(batches(examples, batch_size), total=(len(train_rows) + batch_size - 1) // batch_size,
+                            desc=f"{condition} seed {seed} epoch {epoch + 1}/{CONFIG['training']['epochs']}",
+                            unit='batch', dynamic_ncols=True)
+            for chunk in progress:
+                with log_path.open('a') as log:
+                    for row, _, gate, info in chunk:
+                        log.write(json.dumps({'path': row['path'], 'label': int(row['label']),
+                                              'gate': gate, **info}) + '\n')
+                waves = torch.from_numpy(np.stack([entry[1] for entry in chunk]).astype('float32'))
+                labels = torch.tensor([int(entry[0]['label']) for entry in chunk], dtype=torch.float32)
+                x = ((feature(waves) - norm['mean']) / norm['std']).unsqueeze(1)
+                optimizer.zero_grad()
+                loss = loss_fn(model(x), labels)
+                loss.backward()
+                optimizer.step()
+                loss_sum += loss.item() * len(chunk)
+                count += len(chunk)
+                progress.set_postfix(loss=f'{loss_sum / count:.4f}')
+            labels, scores = clean_scores(model, feature, val_rows, root, norm, batch_size)
+            val_loss = loss_fn(torch.tensor(scores), torch.tensor(labels, dtype=torch.float32)).item()
+            history.append({'epoch': epoch + 1, 'train_loss': loss_sum / count, 'validation_loss': val_loss})
+            (output / 'history.json').write_text(json.dumps(history, indent=2))
+            if run is not None:
+                run.log({'epoch': epoch + 1, 'train_loss': loss_sum / count,
+                         'validation_loss': val_loss}, step=epoch + 1)
+            cutoff = validation_cutoff(labels, scores)
+            state = {'model': model.state_dict(), 'normalization': norm, 'epoch': epoch + 1,
+                     'validation_cutoff': cutoff, 'config_sha256': config_hash,
+                     'resolved_config_sha256': config_digest(CONFIG),
+                     'manifest_sha256': identities}
+            # The last epoch is kept only as a descriptive side note (e.g. replay result
+            # without clean-validation selection); it is never used to select anything.
+            torch.save({**state, 'role': 'last_epoch_descriptive_only'}, output / 'last_checkpoint.pt')
+            if val_loss < best:
+                best = val_loss
+                torch.save({**state, 'role': 'selected_lowest_clean_validation_loss'}, output / 'checkpoint.pt')
+                (output / 'validation_metrics.json').write_text(
+                    json.dumps(metrics(labels, scores, cutoff), indent=2, allow_nan=False))
+                with (output / 'validation_scores.csv').open('w', newline='') as f:
+                    writer = csv.writer(f); writer.writerow(['path', 'label', 'score'])
+                    writer.writerows((r['path'], label, score) for r, label, score in zip(val_rows, labels, scores))
 
 
 def main():
@@ -253,14 +276,19 @@ def main():
     parser.add_argument('--manifest-dir', type=Path, default=Path('manifests'))
     parser.add_argument('--condition', choices=['baseline', 'room', 'noise', 'device', 'codec', 'full'])
     parser.add_argument('--seed', type=int)
+    parser.add_argument('--wandb-project', help='Enable W&B logging to this project (default: disabled)')
+    parser.add_argument('--wandb-entity', help='Optional W&B team or username')
     args = parser.parse_args()
     if args.action == 'fit-normalization':
         prepare_normalization(args.data_root, args.manifest_dir / 'train.csv', args.output)
     else:
         if args.condition is None or args.seed is None or args.normalization is None:
             parser.error('train requires --condition, --seed and --normalization')
+        if args.wandb_entity and not args.wandb_project:
+            parser.error('--wandb-entity requires --wandb-project')
         train(args.data_root, args.cache, args.output, args.condition, args.seed,
-              args.normalization, args.manifest_dir)
+              args.normalization, args.manifest_dir, wandb_project=args.wandb_project,
+              wandb_entity=args.wandb_entity)
 
 
 if __name__ == '__main__':

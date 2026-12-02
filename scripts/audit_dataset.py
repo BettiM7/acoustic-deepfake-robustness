@@ -106,6 +106,8 @@ def run(data_root, manifest_root, output):
     import soundfile as sf
     output.mkdir(parents=True, exist_ok=True)
     eda = output / 'eda'
+    audit_dir = output / 'audit'
+    audit_dir.mkdir(exist_ok=True)
     eda.mkdir(exist_ok=True)
     rows, spectra, voice, example = [], defaultdict(list), defaultdict(list), None
     for split in SPLITS:
@@ -136,7 +138,7 @@ def run(data_root, manifest_root, output):
                 if example is None:
                     example = (item['path'], clip.waveform.copy())
         print(f'Processed {split}: {len(manifest)} clips', flush=True)
-    with (output / 'shortcut_per_clip.csv').open('w', newline='') as f:
+    with (audit_dir / 'shortcut_per_clip.csv').open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
     aucs = []
     for split in ('train', 'replay_test'):
@@ -148,7 +150,7 @@ def run(data_root, manifest_root, output):
                          'possible_shortcut': auc > .7 or auc < .3,
                          'near_threshold': (.6 <= auc <= .7) or (.3 <= auc <= .4),
                          'constant': len(set(values)) == 1})
-    with (output / 'shortcut_auc.csv').open('w', newline='') as f:
+    with (audit_dir / 'shortcut_auc.csv').open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=aucs[0].keys()); writer.writeheader(); writer.writerows(aucs)
     fig, axes = plt.subplots(len(MEASURES), 4, figsize=(16, 25), constrained_layout=True)
     for i, metric in enumerate(MEASURES):
@@ -158,7 +160,7 @@ def run(data_root, manifest_root, output):
             ax.hist(vals, bins=35, density=False, histtype='step', label=['real', 'fake'])
             ax.set_title(f'{split}: {metric}', fontsize=8)
             if i == 0 and j == 0: ax.legend()
-    fig.savefig(output / 'shortcut_distributions.png', dpi=140); plt.close(fig)
+    fig.savefig(audit_dir / 'shortcut_distributions.png', dpi=140); plt.close(fig)
     summary = {}
     for split in SPLITS:
         for label in (0, 1):
@@ -169,7 +171,7 @@ def run(data_root, manifest_root, output):
                                            'max_attenuation_db': round(-min(attenuation), 4) if attenuation else 0.0,
                                            'clips_with_rail_samples': sum(r['rail_samples'] > 0 for r in rs),
                                            'clips_with_clipping': sum(r['clipped_samples'] > 0 for r in rs)}
-    (output / 'preprocessing_summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    (audit_dir / 'preprocessing_summary.json').write_text(json.dumps(summary, indent=2) + '\n')
 
     def status(a):
         if a['constant']:
@@ -198,7 +200,7 @@ def run(data_root, manifest_root, output):
     report.extend(['', 'See shortcut_auc.csv and shortcut_per_clip.csv for all values, shortcut_distributions.png for all splits, '
                    'and preprocessing_summary.json for padding, attenuation (largest gain reduction) and clipping counts.',
                    'A post-training augmentation comparison is required to assess whether any cue separation changes.'])
-    (output / 'shortcut_audit.md').write_text('\n'.join(report) + '\n')
+    (audit_dir / 'shortcut_audit.md').write_text('\n'.join(report) + '\n')
     fig, ax = plt.subplots(figsize=(9, 5))
     spectral_rows = []
     for label, name in ((0, 'real'), (1, 'fake')):

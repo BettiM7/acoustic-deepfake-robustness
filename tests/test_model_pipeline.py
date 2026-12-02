@@ -123,6 +123,28 @@ def test_small_fixture_training_artifacts(tmp_path, monkeypatch):
         records.append([(entry['path'], entry['label'], entry['gate']) for entry in entries])
     assert records[0] == records[1]
     assert (out / 'normalization.json').read_bytes() == (other / 'normalization.json').read_bytes()
+    import sys
+    from types import SimpleNamespace
+    events = []
+    class FakeRun:
+        id = 'fixture-run'
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            events.append(('finish',))
+        def log(self, data, step):
+            events.append(('log', data, step))
+    def fake_init(**kwargs):
+        events.append(('init', kwargs))
+        return FakeRun()
+    monkeypatch.setitem(sys.modules, 'wandb', SimpleNamespace(init=fake_init, Settings=lambda **kwargs: kwargs))
+    logged = tmp_path / 'logged_run'
+    training.train(root, None, logged, 'baseline', 0, norm, manifests,
+                   wandb_project='fixture-project')
+    assert [event[0] for event in events] == ['init', 'log', 'finish']
+    assert events[0][1]['project'] == 'fixture-project'
+    assert events[1][1] == json.loads((logged / 'history.json').read_text())[0]
+    assert json.loads((logged / 'environment.json').read_text())['wandb_run_id'] == 'fixture-run'
     checkpoint = torch.load(out / 'checkpoint.pt', weights_only=True)
     assert checkpoint['epoch'] == 1
     assert len((out / 'augmentation_epoch_01.jsonl').read_text().splitlines()) == 4

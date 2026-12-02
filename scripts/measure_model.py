@@ -1,4 +1,4 @@
-"""Measure the CNN's size and CPU inference time; writes reports/model_measurement.json.
+"""Measure the CNN's size and CPU inference time; writes reports/pipeline/model_measurement.json.
 
 Synthetic input, batch 1, one thread. Model-only and feature-only timings are
 reported separately; audio loading is excluded.
@@ -59,7 +59,7 @@ def main(output: Path, repeats: int):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=Path('reports/model_measurement.json'))
+    parser.add_argument('--output', type=Path, default=Path('reports/pipeline/model_measurement.json'))
     parser.add_argument('--repeats', type=int, default=30)
     args = parser.parse_args()
     main(args.output, args.repeats)

@@ -36,11 +36,11 @@ def main():
             key = (split, row['label'], row['path'], row['audio_sha256'])
             assert key in inventory_keys and key not in manifest_keys
             manifest_keys.add(key)
-    rows = read_csv(reports / 'shortcut_per_clip.csv')
+    rows = read_csv(reports / 'audit' / 'shortcut_per_clip.csv')
     audit_keys = [(r['split'], r['label'], r['path']) for r in rows]
     assert len(audit_keys) == len(set(audit_keys))
     assert set(audit_keys) == {(split, label, path) for split, label, path, _ in manifest_keys}
-    summary = json.loads((reports / 'preprocessing_summary.json').read_text())
+    summary = json.loads((reports / 'audit' / 'preprocessing_summary.json').read_text())
     for group, expected in summary.items():
         split, label = group.split('/')
         group_rows = [r for r in rows if r['split'] == split and r['label'] == label]
@@ -52,7 +52,7 @@ def main():
                   'clips_with_rail_samples': sum(int(r['rail_samples']) > 0 for r in group_rows),
                   'clips_with_clipping': sum(int(r['clipped_samples']) > 0 for r in group_rows)}
         assert actual == expected, (group, actual, expected)
-    auc_rows = read_csv(reports / 'shortcut_auc.csv')
+    auc_rows = read_csv(reports / 'audit' / 'shortcut_auc.csv')
     for auc in auc_rows:
         subset = [r for r in rows if r['split'] == auc['split']]
         value = roc_auc_score([int(r['label']) for r in subset], [float(r[auc['measure']]) for r in subset])
