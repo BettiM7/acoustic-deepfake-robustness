@@ -1,0 +1,15 @@
+{
+  "normalization": {
+    "mean": -3.4573857736256084,
+    "std": 4.724797463706861,
+    "count": 63040000
+  },
+  "train_manifest_sha256": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
+  "config_sha256": "cfbfcbe76ae20d5de610f76c8366cf3d082fd7b70cc3fc23c18b19d2a779b317",
+  "feature_config_sha256": "ef45c88ffa6593418d2dd759f424cd1b3237bce0f1aef5eede813563937f721f",
+  "verified_audio_manifest": true,
+  "condition": "baseline_level_norm",
+  "front_end": {
+    "level_rms": 0.159299743653198
+  }
+}

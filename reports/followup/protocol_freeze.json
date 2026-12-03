@@ -1,0 +1,56 @@
+{
+  "current": {
+    "tag": "followup-freeze-20261203",
+    "protocol_commit": "f6ccb54a48fd0d072835a1e77cf949904786cb7d",
+    "main_freeze_tag": "protocol-freeze-20261202-r2",
+    "exploratory_freeze_tag": "exploratory-freeze-20261203",
+    "note": "Follow-up controls (dated addendum in reports/exploratory_analysis_plan.md), designed after the main and exploratory results. The tag is placed on the commit that adds this record; that commit changes no protocol path, so the protocol is identical to protocol_commit.",
+    "protocol_paths": [
+      "src",
+      "configs",
+      "manifests",
+      "pyproject.toml",
+      "uv.lock"
+    ],
+    "config_sha256": "cfbfcbe76ae20d5de610f76c8366cf3d082fd7b70cc3fc23c18b19d2a779b317",
+    "exploratory_config_sha256": "9a9963e0426192986eedf01cd98c38191ca9aadc41e1a4a10a43ffb319be3b9c",
+    "analysis_plan": "reports/exploratory_analysis_plan.md",
+    "analysis_plan_sha256": "10568743a70b9bcb9783ca85a8435208bf902e7575fc7239cba3642e60b19aa1",
+    "uv_lock_sha256": "2869648e2f0132a7c4fb1f7776e28e5ba559f9761935e96357868512d8769850",
+    "manifest_sha256": {
+      "augmentation_assets.csv": "a22d96cdb8f2a8a6a0b779046a71c29176b70226d8dc342110f2bddb845180cd",
+      "clean_test.csv": "9f2e026eac747cd092424888d0f7c74007d7108bbdde8a2bfc1aefa509288470",
+      "exclusions.csv": "d1551e208269aee28abe97af78fd4f27ecfb6e656e98e06384506702de26a627",
+      "replay_test.csv": "c154c951f2ed2d1c2b79dec2c4d3e59faafe871423c990be092a9489dc3d16f8",
+      "train.csv": "6b28dbb1568da7c66aea88f9f71d3745db6746d21992bd5e7f789efab4afbf24",
+      "validation.csv": "b06baf87f7db6e490cdc7afdfe58b04d741e992de296486fa44cdc4a910063bd"
+    },
+    "normalization": {
+      "path": "runs/normalization_v3.json",
+      "sha256": "27466b3301d42fa71cb0106451640c7c7b9cb308f25f40d044847313a4a02064"
+    },
+    "normalization_by_condition": {
+      "baseline_fmax7k": {
+        "path": "runs/followup/normalization_baseline_fmax7k.json",
+        "sha256": "80da9ac9456489fd8ecf0e712bfdb015ea08058e3c417978bad4bd8ebd8d2601"
+      },
+      "baseline_level_norm": {
+        "path": "runs/followup/normalization_baseline_level_norm.json",
+        "sha256": "38f98745e2e5854e0d4deb48e186713f6ecdd4429c5adba81be3e60bd9472f0b"
+      }
+    },
+    "conditions": [
+      "room_device",
+      "room_codec",
+      "baseline_fmax7k",
+      "baseline_level_norm"
+    ],
+    "runs_folder": "runs/followup",
+    "checks": {
+      "tests": "66 passed (uv run pytest) at protocol_commit",
+      "normalizations": "fitted by the user at protocol_commit on the clean training manifest, each through its own front end"
+    },
+    "scope": "Post hoc. No follow-up training, rescoring or held-out scoring had run when this record was written."
+  },
+  "history": []
+}
