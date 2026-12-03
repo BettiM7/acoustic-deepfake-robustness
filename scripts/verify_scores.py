@@ -10,6 +10,9 @@ For every run, checkpoint role and test split written by scripts/score_runs.py:
 
 Scope: this checks saved files only. It does not rerun inference or reconstruct training.
 Writes reports/heldout/score_verification.json.
+
+Post-hoc exploratory runs: pass --runs runs/exploratory --conditions ... and their
+--freeze-record, --scoring, --plan and --output (see scripts/score_runs.py).
 """
 import argparse
 import csv
@@ -20,10 +23,11 @@ from pathlib import Path
 
 import torch
 
+from acoustic_deepfake_robustness.augmentations import EXPLORATORY_CONDITIONS, MAIN_CONDITIONS
 from acoustic_deepfake_robustness.config import CONFIG
 from acoustic_deepfake_robustness.evaluate import metrics
 
-CONDITIONS = ('baseline', 'room', 'noise', 'device', 'codec', 'full')
+CONDITIONS = MAIN_CONDITIONS
 CHECKPOINTS = {'selected': ('checkpoint.pt', 'selected_lowest_clean_validation_loss'),
                'last': ('last_checkpoint.pt', 'last_epoch_descriptive_only')}
 SPLITS = ('clean_test', 'replay_test')
@@ -73,14 +77,16 @@ def verify_output(run, role, split, manifest_dir, excluded, freeze):
             'checks': checks, 'passed': all(checks.values())}
 
 
-def main(runs_dir, manifest_dir, seeds, output):
-    freeze_record = json.loads(Path('reports/pipeline/protocol_freeze.json').read_text())['current']
-    scoring = json.loads(Path('reports/heldout/scoring.json').read_text())
+def main(runs_dir, manifest_dir, seeds, output, conditions=CONDITIONS,
+         freeze_path=Path('reports/pipeline/protocol_freeze.json'),
+         scoring_path=Path('reports/heldout/scoring.json'), plan=Path('reports/analysis_plan.md')):
+    freeze_record = json.loads(Path(freeze_path).read_text())['current']
+    scoring = json.loads(Path(scoring_path).read_text())
     freeze = {'tag': freeze_record['tag'], 'commit': scoring['sessions'][-1]['freeze_commit']}
     excluded = {r['path'] for r in read_csv(manifest_dir / 'exclusions.csv')}
     results = {}
     for seed in seeds:
-        for condition in CONDITIONS:
+        for condition in conditions:
             run = runs_dir / f'{condition}_seed{seed}'
             for role in CHECKPOINTS:
                 for split in SPLITS:
@@ -96,7 +102,8 @@ def main(runs_dir, manifest_dir, seeds, output):
         'freeze_tag': freeze['tag'], 'freeze_commit': freeze['commit'],
         'scope': 'Saved scores, metrics and provenance only; inference is not rerun and training is not reconstructed.',
         'exclusions_applied': sorted(excluded),
-        'analysis_plan_unchanged_since_scoring': plan_hashes == {sha256('reports/analysis_plan.md')},
+        'analysis_plan': str(plan),
+        'analysis_plan_unchanged_since_scoring': plan_hashes == {sha256(plan)},
         'outputs': results,
     }
     report['all_passed'] = (bool(results) and all(r['passed'] for r in results.values())
@@ -113,5 +120,11 @@ if __name__ == '__main__':
     parser.add_argument('--manifests', type=Path, default=Path('manifests'))
     parser.add_argument('--seeds', type=int, nargs='+', default=CONFIG['training']['seeds'])
     parser.add_argument('--output', type=Path, default=Path('reports/heldout/score_verification.json'))
+    parser.add_argument('--conditions', nargs='+', choices=[*MAIN_CONDITIONS, *EXPLORATORY_CONDITIONS],
+                        default=list(CONDITIONS))
+    parser.add_argument('--freeze-record', type=Path, default=Path('reports/pipeline/protocol_freeze.json'))
+    parser.add_argument('--scoring', type=Path, default=Path('reports/heldout/scoring.json'))
+    parser.add_argument('--plan', type=Path, default=Path('reports/analysis_plan.md'))
     args = parser.parse_args()
-    raise SystemExit(0 if main(args.runs, args.manifests, args.seeds, args.output) else 1)
+    raise SystemExit(0 if main(args.runs, args.manifests, args.seeds, args.output, args.conditions,
+                               args.freeze_record, args.scoring, args.plan) else 1)

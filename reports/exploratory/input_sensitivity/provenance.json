@@ -1,0 +1,100 @@
+{
+  "finished_utc": "2026-12-03T13:36:24+00:00",
+  "exploratory_freeze_tag": "exploratory-freeze-20261203",
+  "exploratory_freeze_commit": "793840bc6957383a6e523d88c47017084eed93ef",
+  "main_freeze_tag": "protocol-freeze-20261202-r2",
+  "analysis_plan": "reports/exploratory_analysis_plan.md",
+  "analysis_plan_sha256": "d3e3f8e45d0d4f33dc138318c689915efcdf413ee32f6b339ef9f5440fed43fc",
+  "exploratory_config_sha256": "aa044b3ffcafac41edf637880fcd258b7c50fbce2e21d69d7891d48d57aae448",
+  "main_run_verification_sha256": "e0581ac0f2966ced3a6ec7a396a5f8f97798668f6787ded7f6e2b4deacc0eb5b",
+  "checkpoint": "selected (lowest clean-validation loss)",
+  "level_target_rms": 0.159299743653198,
+  "level_target_dbfs": -15.955698461389943,
+  "level_target_source": "median non-padded RMS of 4000 prepared training clips",
+  "padded_clips": {
+    "clean_test": 0,
+    "replay_test": 779
+  },
+  "variants": {
+    "none": [
+      "clean_test",
+      "replay_test"
+    ],
+    "level": [
+      "clean_test",
+      "replay_test"
+    ],
+    "zero_padding": [
+      "replay_test"
+    ],
+    "lowpass_7k": [
+      "clean_test",
+      "replay_test"
+    ]
+  },
+  "lowpass": {
+    "type": "elliptic",
+    "order": 8,
+    "cutoff_hz": 7000,
+    "passband_ripple_db": 0.1,
+    "stopband_attenuation_db": 80
+  },
+  "reproduction_max_abs_score_difference": {
+    "baseline_seed0/clean_test": 0.0,
+    "baseline_seed0/replay_test": 0.0,
+    "room_seed0/clean_test": 0.0,
+    "room_seed0/replay_test": 0.0,
+    "noise_seed0/clean_test": 0.0,
+    "noise_seed0/replay_test": 0.0,
+    "device_seed0/clean_test": 0.0,
+    "device_seed0/replay_test": 0.0,
+    "codec_seed0/clean_test": 0.0,
+    "codec_seed0/replay_test": 0.0,
+    "full_seed0/clean_test": 0.0,
+    "full_seed0/replay_test": 0.0,
+    "baseline_seed42/clean_test": 0.0,
+    "baseline_seed42/replay_test": 0.0,
+    "room_seed42/clean_test": 0.0,
+    "room_seed42/replay_test": 0.0,
+    "noise_seed42/clean_test": 0.0,
+    "noise_seed42/replay_test": 0.0,
+    "device_seed42/clean_test": 0.0,
+    "device_seed42/replay_test": 0.0,
+    "codec_seed42/clean_test": 0.0,
+    "codec_seed42/replay_test": 0.0,
+    "full_seed42/clean_test": 0.0,
+    "full_seed42/replay_test": 0.0,
+    "baseline_seed1234/clean_test": 0.0,
+    "baseline_seed1234/replay_test": 0.0,
+    "room_seed1234/clean_test": 0.0,
+    "room_seed1234/replay_test": 0.0,
+    "noise_seed1234/clean_test": 0.0,
+    "noise_seed1234/replay_test": 0.0,
+    "device_seed1234/clean_test": 0.0,
+    "device_seed1234/replay_test": 0.0,
+    "codec_seed1234/clean_test": 0.0,
+    "codec_seed1234/replay_test": 0.0,
+    "full_seed1234/clean_test": 0.0,
+    "full_seed1234/replay_test": 0.0
+  },
+  "reproduction_atol": 0.0001,
+  "seconds": 69.9,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "cpu": "Apple M4 Pro",
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "soundfile": "0.14.0",
+    "torch_threads": 10,
+    "git_commit": "793840bc6957383a6e523d88c47017084eed93ef",
+    "git_tags_at_head": [
+      "exploratory-freeze-20261203"
+    ],
+    "git_dirty": false,
+    "git_protocol_changes": [],
+    "git_other_changes": 190,
+    "uv_lock_sha256": "2869648e2f0132a7c4fb1f7776e28e5ba559f9761935e96357868512d8769850"
+  }
+}

@@ -153,3 +153,81 @@ clean-validation checkpoint selection; RIRs that include their measurement louds
 microphone; device filters as proxies; replay environments unknown, so independence from
 the augmentation assets is unverified; possible speaker/system overlap or mismatch between
 splits not established; replay clips use repeat padding (up to 18% of samples).
+
+## Post-hoc exploratory controls (designed after the held-out scoring)
+
+Everything in this section was designed **after** the results above had been seen, under a
+separate predeclared plan (`reports/exploratory_analysis_plan.md`, in force from tag
+`exploratory-freeze-20261203`). It is exploratory, does not replace or re-rank the main
+results, and no significance is claimed. Sources: `reports/exploratory/input_sensitivity/`
+(rescoring of the 18 main runs), `reports/exploratory/results/` (new training conditions),
+verification in `reports/exploratory/run_verification.json` and `score_verification.json`.
+
+### Input sensitivity of the main models (fixed models, changed test inputs)
+
+Unchanged inputs reproduced every saved held-out score exactly (max |Δscore| 0.0) before
+any variant was scored. Δ is relative to the same run on unchanged inputs; these are
+sensitivity measurements, not corrected results.
+
+- **Level.** Scaling each test clip to the median training RMS (−16.0 dBFS) made replay EER
+  worse for every condition except the full chain (consistent in 3/3 seeds for baseline
+  +8.2, room +8.2, noise +6.7, device +6.5, codec +3.1 pp; full mixed). On the clean test
+  the effects were small and mostly mixed. So the models do respond to absolute level, and
+  replay's higher level (about +6 dB) currently works *in their favour*. This may explain
+  part of why the baseline's replay EER is lower than its clean-test EER; that link is a
+  hypothesis.
+- **Padding.** Replacing replay's repeat padding with zeros changed replay EER by about
+  ±2 pp (baseline +1.2, room +2.2, noise −2.0, full +1.6; codec mixed). Repeat padding is
+  not a major driver of the replay scores.
+- **7 kHz low-pass.** On the clean test, removing 7–8 kHz hurt the room models most
+  (+18.8 pp, 3/3 seeds), then baseline and device (+6.3, +6.4), while noise and full were
+  mixed. On replay, the same filter *improved* most models: noise −10.5, full −10.9,
+  codec −5.9, device −3.6, baseline −3.3 pp (all 3/3); room mixed (−0.2). So the replay
+  top band is misleading for the models trained with noise, and the clean-test top band is
+  a cue the room models rely on. The predeclared prediction (baseline and room change more
+  than noise models) holds on the clean test, but not on replay. The noise-band hypothesis
+  is therefore only partly supported.
+- **Noise floor (descriptive).** The ratio of the 90th to the 10th percentile of frame
+  energy has a median between 21.6 and 25.7 dB for every split and label (training, clean test, replay)
+  (`noise_floor.md`). On silence-trimmed clips it is dominated by speech dynamics. It does
+  not separate replay from clean audio, so it cannot tell whether 10–30 dB SNR is
+  realistic for FoR-rerec. Inconclusive.
+
+### New training conditions (3 seeds, same clips, gates and initialization as the main runs)
+
+| Condition | Clean test EER | Replay EER | Replay AUC |
+|---|---:|---:|---:|
+| baseline | 34.5 | 26.1 | 81.4 |
+| room (measured RIRs) | 6.4 | 15.1 | 91.4 |
+| synthetic_room | 5.3 | 16.1 | 91.2 |
+| full | 29.1 | 28.8 | 78.7 |
+| full_without_noise | 25.9 | 33.7 | 71.3 |
+| noise | 46.8 | 44.3 | 58.6 |
+| noise_lowpass | 46.6 | 39.1 | 66.4 |
+
+(Mean over seeds; per-seed values and all paired differences in
+`reports/exploratory/results/results.md` and `delta_eer.png`.)
+
+- **Realism of the RIR (synthetic_room vs room).** The synthetic RIRs are decaying white
+  noise matched in length, decay time and DRR, with no real reflections and no
+  measurement-chain coloration. They gave practically the same result as the measured
+  RIRs. On replay the difference is mixed (+2.9, −1.0, +1.0 pp); on the clean test it is
+  slightly better in 3/3 seeds (−1.1 pp mean). Against baseline, synthetic_room improved
+  replay in every seed (−10.0 pp). By the predeclared reading, **realism of the RIR is not
+  shown to matter here; the room benefit is consistent with generic temporal smearing of
+  matched strength.**
+- **Removing noise from the full chain (full_without_noise vs full).** Contrary to the
+  idea that noise made the full chain mixed, removing it made replay *worse* in all three
+  seeds (+4.8 pp mean), while the clean test improved in all three (−3.2 pp). Compared with
+  room alone, adding device filtering and Opus to the room stage was worse on both test
+  sets in every seed (replay +18.5, clean +19.5 pp). So the noise stage does not explain
+  the full chain's mixed result. These runs cannot say which of the device filters,
+  Opus or their interaction removes the room benefit; that is unresolved.
+- **Keeping 7.5–8 kHz empty in the noise (noise_lowpass vs noise).** Trained because the
+  7 kHz rescoring was suggestive; that decision and its reason were recorded before
+  training (`reports/exploratory/noise_lowpass_decision.md`). The noise is low-passed at
+  7 kHz before mixing, so the fake clips' empty top band stays empty. Against plain noise,
+  the result is mixed on both test sets: replay −2.9, +2.5, −15.0 pp (mean −5.1), clean
+  −5.3, +8.8, −3.9 pp. Against baseline it is still worse in every seed (replay +13.0,
+  clean +12.1 pp). **Filling the top band in fakes does not explain why noise augmentation
+  hurts.** The cause of the noise result remains unexplained.
