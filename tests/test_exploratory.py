@@ -212,6 +212,15 @@ def test_front_ends_only_for_followup_baselines():
     assert apply_front_end(x, 16000, front_end('baseline_fmax7k')) is x
 
 
+def test_baselines_without_stages_are_never_augmented():
+    # A clip just above the peak ceiling would be attenuated if it reached the ceiling stage.
+    x = np.full(32000, 0.99 * (1 + 1e-8), dtype=np.float32)
+    for condition in ('baseline', 'baseline_fmax7k', 'baseline_level_norm'):
+        y, info = aug.augment(x, 16000, 32000, condition, True, np.random.default_rng(0))
+        assert info == {'condition': condition, 'applied': False}
+        assert np.array_equal(y, x)
+
+
 def test_logmel_fmax_override_keeps_shape_and_ignores_the_top_band():
     import torch
     from acoustic_deepfake_robustness.features import LogMel

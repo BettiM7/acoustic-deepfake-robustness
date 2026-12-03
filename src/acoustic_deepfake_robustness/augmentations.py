@@ -162,7 +162,8 @@ def augment(x, rate: int, valid_samples: int, condition: str, apply: bool, rng, 
     stages = STAGES[condition]
     if codec_loader is not None and condition != 'codec':
         raise ValueError('Cached codec loading is supported only for codec-only augmentation')
-    info = {'condition': condition, 'applied': bool(apply and condition != 'baseline')}
+    # A condition without stages (any baseline) is never augmented, even on an open gate.
+    info = {'condition': condition, 'applied': bool(apply and stages)}
     if not info['applied']:
         return x.copy(), info
     y = x.copy()
