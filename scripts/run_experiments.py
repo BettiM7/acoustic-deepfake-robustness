@@ -31,6 +31,7 @@ from acoustic_deepfake_robustness.config import CONFIG
 from acoustic_deepfake_robustness.train import verify_freeze
 
 CONDITIONS = MAIN_CONDITIONS
+FRONT_END_CONDITIONS = ('baseline_fmax7k', 'baseline_level_norm')
 MAIN_RUNS = Path('runs')
 
 
@@ -81,6 +82,8 @@ def main():
     parser.add_argument('--wandb-project', help='Opt-in W&B logging, passed to every run')
     parser.add_argument('--dry-run', action='store_true', help='Only show what would run')
     parser.add_argument('--no-verify', action='store_true', help='Skip scripts/verify_runs.py at the end')
+    parser.add_argument('--verification-output', type=Path,
+                        help='Run verification report (default: the main or exploratory report path)')
     args = parser.parse_args()
 
     exploratory = set(args.conditions) & set(EXPLORATORY_CONDITIONS)
@@ -104,8 +107,12 @@ def main():
 
     for index, (seed, condition, run) in enumerate(todo, 1):
         print(f'[{index}/{len(todo)}] {condition} seed {seed} -> {run}', flush=True)
+        # Follow-up baselines with their own input front end use their own normalization file,
+        # fitted beforehand with `train fit-normalization --condition ...` into the runs folder.
+        normalization = (args.runs / f'normalization_{condition}.json' if condition in FRONT_END_CONDITIONS
+                         else args.normalization)
         command = [sys.executable, '-m', 'acoustic_deepfake_robustness.train', 'train',
-                   '--data-root', str(args.data_root), '--normalization', str(args.normalization),
+                   '--data-root', str(args.data_root), '--normalization', str(normalization),
                    '--condition', condition, '--seed', str(seed), '--output', str(run),
                    '--freeze-tag', tag]
         if condition == 'codec':
@@ -125,8 +132,10 @@ def main():
         command = [sys.executable, 'scripts/verify_runs.py', '--runs', str(args.runs),
                    '--data-root', str(args.data_root), '--freeze-record', str(args.freeze_record)]
         if exploratory:
-            command += ['--reference-runs', str(MAIN_RUNS),
-                        '--output', 'reports/exploratory/run_verification.json']
+            command += ['--reference-runs', str(MAIN_RUNS), '--output',
+                        str(args.verification_output or 'reports/exploratory/run_verification.json')]
+        elif args.verification_output:
+            command += ['--output', str(args.verification_output)]
         verified = subprocess.run(command)
         if verified.returncode != 0:
             sys.exit('Run verification failed; see the run verification report')

@@ -20,7 +20,7 @@ uv run --locked python scripts/inventory_dataset.py --data-root data
 
 This writes the decoded-audio inventory, exact duplicate groups and summary to `reports/inventory/`. It does not establish dataset provenance, clean/replay correspondence or leak-free splits. Manifest generation and the shortcut audit are separate steps below. Raw data, caches and checkpoints are excluded from Git.
 
-## Section 1 audit
+## Dataset and shortcut audit
 
 The local inventory and its provenance limitations are described in `reports/inventory/provenance.md`. Manifests are selected with `uv run --locked python scripts/make_manifests.py`; regenerate them only deliberately, before the protocol freeze. Replay clips frequently require padding, so the current preprocessing repeats short clips and records the unpadded length. Run the longer feature-choice and shortcut audit yourself:
 
@@ -114,8 +114,8 @@ all manifests, the normalization file, `environment.json` (software versions, CP
 git commit, tags at HEAD, freeze tag, a protocol dirty flag with the changed paths, and a count of other changes), per-epoch augmentation logs with every clip's gate and
 sampled parameters, `history.json`, clean-validation scores and metrics,
 `checkpoint.pt` (lowest clean-validation loss, the only one used for results) and
-`last_checkpoint.pt` (final epoch, kept only for the optional descriptive note in
-section 6). Every audio read is checked against its manifest hash. Existing run
+`last_checkpoint.pt` (final epoch, kept only for the optional descriptive last-epoch
+note in the results analysis). Every audio read is checked against its manifest hash. Existing run
 directories are never overwritten.
 
 W&B logging is opt-in: add `--wandb-project NAME` (and optionally `--wandb-entity`).
@@ -152,3 +152,9 @@ Model size and timing: `uv run --locked python scripts/measure_model.py`.
 | `reports/audit/` | Shortcut audit and preprocessing counts |
 | `reports/dsp/` | Augmentation assets, signal effects, timing (`README.md`) |
 | `reports/pipeline/` | Normalization, model measurement, smoke run, freeze record, run verifications |
+
+## Presentation
+
+`presentation/` holds the interview deck (`acoustic_augmentation_robustness.pptx`, with a
+PDF copy), built only from the saved results above. `presentation/README.md` has the rebuild
+commands, the evidence ledger and what was and was not checked.

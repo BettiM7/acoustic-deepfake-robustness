@@ -179,6 +179,27 @@ def input_variant(x, valid_samples: int, variant: str, *, target_rms=None, rate:
     return y.astype(np.float32)
 
 
+# --- Input front ends of the follow-up baselines -------------------------------------
+
+def front_end(condition: str):
+    """Input front end of a condition: None for every condition except the two follow-up
+    baselines. Stored in the normalization artifact and the checkpoint, so training,
+    validation and held-out scoring all use the same front end."""
+    settings = EXPLORATORY.get('followup', {})
+    if condition == 'baseline_fmax7k':
+        return {'max_hz': float(settings['fmax7k_max_hz'])}
+    if condition == 'baseline_level_norm':
+        return {'level_rms': float(settings['level_norm_target_rms'])}
+    return None
+
+
+def apply_front_end(x, valid_samples: int, front):
+    """Per-clip level normalization when the front end asks for it; otherwise unchanged."""
+    if not front or 'level_rms' not in front:
+        return x
+    return input_variant(x, valid_samples, 'level', target_rms=front['level_rms'])
+
+
 # --- Rough noise-floor estimate -------------------------------------------------------
 
 def frame_energy_ratio_db(x, valid_samples: int, rate: int = RATE):

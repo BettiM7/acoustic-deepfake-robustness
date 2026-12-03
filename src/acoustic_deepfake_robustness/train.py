@@ -48,8 +48,11 @@ def check_overlap(*manifests):
             seen.update(current)
 
 
-def epoch_examples(rows, root, condition, seed, epoch, rirs=(), noises=(), cache=None, build=None):
-    """Yield ordered clips, preserving labels and a shared per-position gate."""
+def epoch_examples(rows, root, condition, seed, epoch, rirs=(), noises=(), cache=None, build=None, front=None):
+    """Yield ordered clips, preserving labels and a shared per-position gate.
+
+    front: optional input front end of a follow-up baseline (per-clip level normalization),
+    applied after augmentation, exactly as at validation and test time."""
     order = np.random.default_rng(np.random.SeedSequence([seed, epoch, 0x4f524445])).permutation(len(rows))
     gates = epoch_gates(seed, epoch, len(rows))
     rng = parameter_rng(seed, epoch)
@@ -60,6 +63,9 @@ def epoch_examples(rows, root, condition, seed, epoch, rirs=(), noises=(), cache
         wave, info = augment_from_pools(audio.waveform, AUDIO['sample_rate_hz'], audio.valid_samples, condition,
                                          bool(gates[position]), rng, rirs=rirs, noises=noises,
                                          codec_loader=loader)
+        if front:
+            from .exploratory import apply_front_end
+            wave = apply_front_end(wave, audio.valid_samples, front)
         yield row, wave, bool(gates[position]), info
 
 
@@ -74,12 +80,29 @@ def batches(examples, size):
         yield batch
 
 
-def clean_scores(model, feature, rows, root, norm, batch_size):
+def model_inputs(rows, root, front=None):
+    """Prepared waveforms of manifest rows, through the condition's front end (if any)."""
+    waves = []
+    for r in rows:
+        audio = prepare_audio(root / r['path'], expected_sha256=r['audio_sha256'])
+        wave = audio.waveform
+        if front:
+            from .exploratory import apply_front_end
+            wave = apply_front_end(wave, audio.valid_samples, front)
+        waves.append(wave)
+    return np.stack(waves).astype('float32')
+
+
+def feature_for(front=None):
+    return LogMel(max_hz=(front or {}).get('max_hz'))
+
+
+def clean_scores(model, feature, rows, root, norm, batch_size, front=None):
     model.eval()
     scores, labels = [], []
     with torch.no_grad():
         for chunk in batches(rows, batch_size):
-            waves = torch.from_numpy(np.stack([prepare_audio(root / r['path'], expected_sha256=r['audio_sha256']).waveform for r in chunk]))
+            waves = torch.from_numpy(model_inputs(chunk, root, front))
             x = ((feature(waves) - norm['mean']) / norm['std']).unsqueeze(1)
             scores.extend(model(x).tolist())
             labels.extend(int(r['label']) for r in chunk)
@@ -174,8 +197,17 @@ def environment_info():
             'uv_lock_sha256': sha256(REPO_ROOT / 'uv.lock')}
 
 
-def prepare_normalization(root, train_manifest, output):
-    """Fit once on clean training audio, then reuse the saved scalar moments."""
+def prepare_normalization(root, train_manifest, output, condition=None):
+    """Fit once on clean training audio, then reuse the saved scalar moments.
+
+    condition is given only for a follow-up baseline with its own input front end; its
+    moments are fitted on clean training clips through that front end."""
+    front = None
+    if condition is not None:
+        from .exploratory import front_end
+        front = front_end(condition)
+        if front is None:
+            raise ValueError('Only conditions with their own front end need their own normalization')
     root, output = Path(root), Path(output)
     if output.exists():
         raise FileExistsError('Normalization artifact already exists')
@@ -185,12 +217,18 @@ def prepare_normalization(root, train_manifest, output):
     def clean_training_clips():
         for row in rows:
             audio = prepare_audio(root / row['path'], expected_sha256=row['audio_sha256'])
-            yield audio.waveform, audio.valid_samples
-    artifact = {'normalization': fit_normalization(clean_training_clips()),
+            wave = audio.waveform
+            if front:
+                from .exploratory import apply_front_end
+                wave = apply_front_end(wave, audio.valid_samples, front)
+            yield wave, audio.valid_samples
+    artifact = {'normalization': fit_normalization(clean_training_clips(), feature_for(front)),
                 'train_manifest_sha256': sha256(train_manifest),
                 'config_sha256': sha256(CONFIG_PATH),
                 'feature_config_sha256': feature_config_digest(),
                 'verified_audio_manifest': True}
+    if front:
+        artifact.update(condition=condition, front_end=front)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x') as stream:
         json.dump(artifact, stream, indent=2)
@@ -220,6 +258,12 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
             artifact.get('feature_config_sha256') != feature_config_digest() or
             artifact.get('verified_audio_manifest') is not True):
         raise ValueError('Normalization does not match the training manifest and configuration')
+    front = None
+    if condition in EXPLORATORY_CONDITIONS:
+        from .exploratory import front_end
+        front = front_end(condition)
+    if artifact.get('front_end') != front:
+        raise ValueError('Normalization was fitted for a different input front end')
     norm = artifact['normalization']
     if not np.isfinite(norm['mean']) or not np.isfinite(norm['std']) or norm['std'] <= 0:
         raise ValueError('Invalid normalization moments')
@@ -259,7 +303,7 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
                    'normalization_sha256': sha256(normalization_path), **exploratory}
     (output / 'environment.json').write_text(json.dumps(environment, indent=2))
     torch.manual_seed(seed)
-    model, feature = SpeechCNN(), LogMel()
+    model, feature = SpeechCNN(), feature_for(front)
     optimizer = torch.optim.Adam(model.parameters(), lr=CONFIG['training']['learning_rate'])
     loss_fn = nn.BCEWithLogitsLoss()
     batch_size = CONFIG['training']['batch_size']
@@ -280,7 +324,7 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
         for epoch in range(CONFIG['training']['epochs']):
             model.train()
             loss_sum, count = 0., 0
-            examples = epoch_examples(train_rows, root, condition, seed, epoch, rirs, noises, cache, build)
+            examples = epoch_examples(train_rows, root, condition, seed, epoch, rirs, noises, cache, build, front)
             log_path = output / f'augmentation_epoch_{epoch + 1:02d}.jsonl'
             progress = tqdm(batches(examples, batch_size), total=(len(train_rows) + batch_size - 1) // batch_size,
                             desc=f"{condition} seed {seed} epoch {epoch + 1}/{CONFIG['training']['epochs']}",
@@ -300,7 +344,7 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
                 loss_sum += loss.item() * len(chunk)
                 count += len(chunk)
                 progress.set_postfix(loss=f'{loss_sum / count:.4f}')
-            labels, scores = clean_scores(model, feature, val_rows, root, norm, batch_size)
+            labels, scores = clean_scores(model, feature, val_rows, root, norm, batch_size, front=front)
             val_loss = loss_fn(torch.tensor(scores), torch.tensor(labels, dtype=torch.float32)).item()
             history.append({'epoch': epoch + 1, 'train_loss': loss_sum / count, 'validation_loss': val_loss})
             (output / 'history.json').write_text(json.dumps(history, indent=2))
@@ -311,7 +355,7 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
             state = {'model': model.state_dict(), 'normalization': norm, 'epoch': epoch + 1,
                      'validation_cutoff': cutoff, 'config_sha256': config_hash,
                      'resolved_config_sha256': config_digest(CONFIG),
-                     'manifest_sha256': identities}
+                     'manifest_sha256': identities, 'front_end': front}
             # The last epoch is kept only as a descriptive side note (e.g. replay result
             # without clean-validation selection); it is never used to select anything.
             torch.save({**state, 'role': 'last_epoch_descriptive_only'}, output / 'last_checkpoint.pt')
@@ -335,6 +379,7 @@ def main():
     parser.add_argument('--manifest-dir', type=Path, default=Path('manifests'))
     parser.add_argument('--condition', choices=[*MAIN_CONDITIONS, *EXPLORATORY_CONDITIONS])
     parser.add_argument('--seed', type=int)
+    # fit-normalization takes --condition only for a follow-up baseline with its own front end.
     parser.add_argument('--wandb-project', help='Enable W&B logging to this project (default: disabled)')
     parser.add_argument('--wandb-entity', help='Optional W&B team or username')
     parser.add_argument('--freeze-tag', help='Protocol freeze tag that must point at HEAD (required for experiment runs)')
@@ -342,7 +387,7 @@ def main():
                         help='Train without a freeze tag (smoke or debugging only; recorded as freeze_tag null)')
     args = parser.parse_args()
     if args.action == 'fit-normalization':
-        prepare_normalization(args.data_root, args.manifest_dir / 'train.csv', args.output)
+        prepare_normalization(args.data_root, args.manifest_dir / 'train.csv', args.output, args.condition)
     else:
         if args.condition is None or args.seed is None or args.normalization is None:
             parser.error('train requires --condition, --seed and --normalization')

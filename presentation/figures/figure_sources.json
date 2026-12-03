@@ -1,0 +1,254 @@
+{
+  "figures": {
+    "cover_spectrograms": {
+      "inputs": [
+        "manifests/train.csv (first real clip)",
+        "manifests/augmentation_assets.csv (first RIR, first noise)"
+      ],
+      "note": "clip=for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav; full chain with the fixed mid-range settings of chain_strip"
+    },
+    "chain_strip": {
+      "inputs": [
+        "manifests/train.csv (first real clip)",
+        "manifests/augmentation_assets.csv (first RIR, first noise)"
+      ],
+      "note": "clip=for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav; stages cumulative with fixed mid-range settings: {'rir': 'BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav', 'noise': 'musan/noise/free-sound/noise-free-sound-0030.wav', 'noise_offset': 900656, 'speaker_hz': [200, 5250], 'microphone_hz': [100, 6400], 'snr_db': 20.0, 'opus_kbps': 24}"
+    },
+    "room": {
+      "inputs": [
+        "manifests/augmentation_assets.csv",
+        "data/BUT_ReverbDB (local)"
+      ],
+      "note": "example=BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav; RIRs trimmed at 1% of peak and energy-normalized as in prepare_rir"
+    },
+    "noise": {
+      "inputs": [
+        "manifests/train.csv (first real clip)",
+        "manifests/augmentation_assets.csv (first noise)"
+      ],
+      "note": "clip=for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav; noise=musan/noise/free-sound/noise-free-sound-0030.wav; same noise crop seed for both SNRs; annotation at the quietest clean frame (t=1.31 s)"
+    },
+    "device": {
+      "inputs": [
+        "configs/experiment.yaml (cutoff ranges)",
+        "src augmentations.device_filter"
+      ],
+      "note": "2nd-order Butterworth SOS sections, causal; group delay = -dphi/domega; group delay axis clipped at 3 ms"
+    },
+    "codec": {
+      "inputs": [
+        "manifests/train.csv (first real clip)",
+        "ffmpeg/libopus via augmentations.opus_roundtrip"
+      ],
+      "note": "clip=for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav; difference spectrogram 25 ms Hann / 10 ms hop, bins within 60 dB of the clean maximum; Welch nperseg=1024; cross-correlation peak lag (samples) per bitrate: {12: 0, 24: 0, 48: 0}"
+    },
+    "runtime": {
+      "inputs": [
+        "reports/dsp/augmentation_timing_samples.csv",
+        "reports/dsp/augmentation_timing.json"
+      ],
+      "note": "Dots: 40 clips each; tick: median. Apple M4 Pro; FFmpeg startup and pipe I/O included; file loading and features excluded"
+    },
+    "welch_by_class": {
+      "inputs": [
+        "reports/eda/welch_spectra.csv"
+      ],
+      "note": "Welch spectra of the 4,000 training clips; median and IQR per class"
+    },
+    "thumb_waveform": {
+      "inputs": [
+        "manifests/train.csv (first real clip)"
+      ],
+      "note": "example waveform, 2 s"
+    },
+    "thumb_logmel": {
+      "inputs": [
+        "manifests/train.csv (first real clip)",
+        "runs/normalization_v3.json"
+      ],
+      "note": "normalized log-mel (80, 197); colour range \u00b12.5 standard deviations"
+    },
+    "shortcuts": {
+      "inputs": [
+        "reports/audit/shortcut_auc.csv"
+      ],
+      "note": "Single-measure ROC-AUC on training and replay clips"
+    },
+    "eer": {
+      "inputs": [
+        "reports/results/metrics_long.csv"
+      ],
+      "note": "Selected checkpoint (lowest clean-validation loss). Bar = mean of three per-seed EERs (value printed); markers = seeds"
+    },
+    "delta": {
+      "inputs": [
+        "reports/results/paired_deltas.csv"
+      ],
+      "note": "Per-seed condition minus same-seed baseline, percentage points; filled = all three seeds agree in sign, grey = mixed; printed: mean and number of seeds agreeing in sign"
+    },
+    "exploratory_controls": {
+      "inputs": [
+        "reports/exploratory/results/paired_deltas.csv"
+      ],
+      "note": "Post hoc. Per-seed condition minus reference at the same seed, pp; filled = all three seeds agree in sign, grey = mixed"
+    },
+    "input_sensitivity": {
+      "inputs": [
+        "reports/exploratory/input_sensitivity/metrics.csv"
+      ],
+      "note": "Post hoc. Replay EER with changed inputs minus unchanged inputs, same run, pp; selected checkpoints; filled = all three seeds agree in sign, grey = mixed"
+    },
+    "delta_all": {
+      "inputs": [
+        "reports/results/paired_deltas.csv",
+        "reports/exploratory/results/paired_deltas.csv"
+      ],
+      "note": "Per-seed condition minus reference at the same seed, pp. Top: main conditions vs baseline. Below the rule (* post hoc): synthetic room vs baseline, then controls vs their own reference. Filled = all three seeds agree."
+    },
+    "replay_cues": {
+      "inputs": [
+        "reports/audit/shortcut_per_clip.csv",
+        "reports/exploratory/input_sensitivity/metrics.csv"
+      ],
+      "note": "Left: RMS level per clip by class. Right (* post hoc): replay EER after scaling each replay clip to the median training RMS, minus unchanged, per seed."
+    },
+    "threshold_validation": {
+      "inputs": [
+        "runs/baseline_seed0/validation_scores.csv"
+      ],
+      "note": "cutoff=0.3642 (closest FPR/FNR on clean validation); 1-logit bins; per-class share"
+    },
+    "threshold_clean": {
+      "inputs": [
+        "runs/baseline_seed0/heldout/selected_clean_test/scores.csv"
+      ],
+      "note": "cutoff=0.3642 (closest FPR/FNR on clean validation); 1-logit bins; per-class share"
+    },
+    "threshold_replay": {
+      "inputs": [
+        "runs/baseline_seed0/heldout/selected_replay_test/scores.csv"
+      ],
+      "note": "cutoff=0.3642 (closest FPR/FNR on clean validation); 1-logit bins; per-class share"
+    },
+    "spectral_focus": {
+      "inputs": [
+        "reports/signals/spectral_shift.csv",
+        "reports/signals/signals_provenance.json"
+      ],
+      "note": "Dashed: replay vs clean test, unpaired group medians (band: IQR). Solid: augmentation vs same clip, paired (median, IQR), 200 training clips"
+    },
+    "spectral_all": {
+      "inputs": [
+        "reports/signals/spectral_shift.csv",
+        "reports/signals/signals_provenance.json"
+      ],
+      "note": "As spectral_focus, for every augmentation"
+    }
+  },
+  "facts": {
+    "chain_example": {
+      "rir": "BUT_ReverbDB/Hotel_SkalskyDvur_Room112/MicID01/SpkID01_20170906_S/01/RIR/IR_sweep_15s_45Hzto22kHz_FS16kHz.v00.wav",
+      "noise": "musan/noise/free-sound/noise-free-sound-0030.wav",
+      "noise_offset": 900656,
+      "speaker_hz": [
+        200,
+        5250
+      ],
+      "microphone_hz": [
+        100,
+        6400
+      ],
+      "snr_db": 20.0,
+      "opus_kbps": 24
+    },
+    "example_clip": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+    "chain_strip": {
+      "figure_in": [
+        12.0,
+        2.6
+      ],
+      "panel_centres_in": [
+        1.5183,
+        3.225,
+        4.9317,
+        6.6383,
+        8.345,
+        10.0517
+      ],
+      "panel_width_in": 1.5967,
+      "panel_top_in": 0.06,
+      "panel_bottom_in": 0.66
+    },
+    "noise_pause_s": 1.312,
+    "device_group_delay_max_ms_1_6khz": {
+      "narrowest": 0.1990212463341967,
+      "midpoint": 0.22135604967427058,
+      "widest": 0.08305467860940385
+    },
+    "codec_difference_spectrogram": {
+      "bitrate_kbps": 12,
+      "bins_shown": 24416,
+      "bins_total": 50886,
+      "median_abs_db_shown": 2.759457598371732,
+      "share_abs_over_3db_shown": 0.22550406791651928
+    },
+    "codec_spectrum_change_db": {
+      "median_abs_100hz_7khz": 0.6476496843977486,
+      "max_above_7khz": 30.765638831934126
+    },
+    "codec_peak_lag_samples": {
+      "12": 0,
+      "24": 0,
+      "48": 0
+    },
+    "feature_shape": [
+      80,
+      197
+    ],
+    "baseline_seed0_cutoff": 0.36418068408966064,
+    "threshold_counts": [
+      {
+        "set": "Clean validation \u00b7 1,000 clips",
+        "class": "real",
+        "clips": 500,
+        "called_fake": 0,
+        "median_logit": -7.671827793121338
+      },
+      {
+        "set": "Clean validation \u00b7 1,000 clips",
+        "class": "fake",
+        "clips": 500,
+        "called_fake": 500,
+        "median_logit": 8.271776676177979
+      },
+      {
+        "set": "Clean test \u00b7 1,088 clips",
+        "class": "real",
+        "clips": 544,
+        "called_fake": 0,
+        "median_logit": -6.20340371131897
+      },
+      {
+        "set": "Clean test \u00b7 1,088 clips",
+        "class": "fake",
+        "clips": 544,
+        "called_fake": 0,
+        "median_logit": -4.887317419052124
+      },
+      {
+        "set": "Replay test \u00b7 816 clips",
+        "class": "real",
+        "clips": 408,
+        "called_fake": 0,
+        "median_logit": -8.526426315307617
+      },
+      {
+        "set": "Replay test \u00b7 816 clips",
+        "class": "fake",
+        "clips": 408,
+        "called_fake": 0,
+        "median_logit": -7.328293800354004
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "script": "scripts/noise_diagnostics.py",
+  "seed": 0,
+  "snrs_db": [
+    10,
+    15,
+    20,
+    25,
+    30
+  ],
+  "file_clips": 200,
+  "listening_examples": [
+    {
+      "file": "real1",
+      "source": "for-2seconds/training/real/file10003.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+      "noise_id": "musan/noise/free-sound/noise-free-sound-0841.wav"
+    },
+    {
+      "file": "real2",
+      "source": "for-2seconds/training/real/file10017.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+      "noise_id": "musan/noise/free-sound/noise-free-sound-0667.wav"
+    },
+    {
+      "file": "real3",
+      "source": "for-2seconds/training/real/file10026.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+      "noise_id": "musan/noise/free-sound/noise-free-sound-0431.wav"
+    },
+    {
+      "file": "fake1",
+      "source": "for-2seconds/training/fake/file10009.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+      "noise_id": "musan/noise/free-sound/noise-free-sound-0275.wav"
+    },
+    {
+      "file": "fake2",
+      "source": "for-2seconds/training/fake/file10010.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+      "noise_id": "musan/noise/free-sound/noise-free-sound-0145.wav"
+    },
+    {
+      "file": "fake3",
+      "source": "for-2seconds/training/fake/file10062.mp3.wav_16k.wav_norm.wav_mono.wav_silence.wav_2sec.wav",
+      "noise_id": "musan/noise/free-sound/noise-free-sound-0431.wav"
+    }
+  ],
+  "scope": "post hoc; training logs, noise assets and clean validation only"
+}

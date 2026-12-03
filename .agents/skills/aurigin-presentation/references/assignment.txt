@@ -1,0 +1,41 @@
+As promised, here is the assignment.
+
+HOW MUCH TIME TO SPEND
+You have until Tuesday, 15 December (included), but please don't spend all that time on this. The window is there so it fits around your studies. A few days of focused work is plenty. We'd rather see a simple setup you fully understand than a big one you don't.
+
+This is not about results. We don't care about accuracy or which model you use, and negative or unexpected results are completely fine. Please don't spend time on tuning. What we want to see is how you approach the problem: the decisions you make, why you make them, and how you read your results. If something is unclear, make a reasonable assumption and explain it.
+
+THE QUESTION
+Can realistic acoustic augmentation help a model generalize to real-world audio conditions it never saw during training?
+
+PART 1: A SIMPLE AUGMENTATION CHAIN
+In real life, speech reaches a model after passing through a room, background noise, a device and often a codec. Build a simple chain that simulates these. Basic versions are fine:
+- Room acoustics: convolve with room impulse responses (measured, e.g. BUT ReverbDB or OpenAIR, and/or simulated, e.g. pyroomacoustics)
+- Background noise at a controlled level (e.g. MUSAN)
+- Device effects: speaker and microphone frequency response (e.g. filtering)
+- Codecs: e.g. Opus, AMR or G.711 via ffmpeg
+
+For each one, explain what it does to the signal (spectrum, timing, phase), not just how to apply it. Also note how long each augmentation takes to run.
+
+PART 2: MEASURE THE EFFECT
+The setup is fixed, so you don't need to look for data or models.
+- Task: audio deepfake detection (real vs. synthetic speech).
+- Data: the Fake-or-Real (FoR) dataset: https://www.google.com/url?q=https://bil.eecs.yorku.ca/datasets
+- Train/validation: for-2sec (clean 2-second clips, splits included)
+- Test: for-rerec (the same kind of clips, played through a speaker and re-recorded with a microphone)
+- A few thousand training clips are enough. Check the class balance when you sample.
+- Model: a very small model trained from scratch, e.g. a small CNN on log-mel spectrograms (under ~1 MB, runs on a CPU). Think about your input features (sample rate, window and hop size, number of mel bins, input length) rather than the architecture, and explain those choices.
+- Experiments: train with no augmentation, with each augmentation separately, and with the full chain, then compare on the test set. Some augmentations may show no effect on this test set. That's fine; we're interested in whether you can explain why.
+
+OPTIONAL: DIVERSITY
+Only if you're curious and have time. Pick one augmentation and look at how its diversity affects results. For example, more rooms or devices, or many variations from one source vs. data from several sources. Think carefully about what you keep fixed.
+
+AI TOOLS AND THE PRESENTATION
+Feel free to use AI tools such as Claude or Gemini. What we care about is that you understand everything you send and can explain it.
+
+Since the presentation is what we'll review, put your effort there. It should be clean and easy to follow, with enough detail that someone reading it on their own understands what you did and why. Explain the small details clearly too: your feature settings, what each augmentation does to the signal, and how you read each result.
+
+WHAT TO SEND US
+Please reply to this email with the following any time up to Tuesday, 15 December (included). Sending it earlier is completely fine.
+- A short presentation (slides): what you built, your understanding of each step, your setup, results and limitations
+- Your code (a GitHub link is fine)

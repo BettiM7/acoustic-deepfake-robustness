@@ -199,3 +199,70 @@ def test_verifier_accepts_exploratory_run_and_checks_reference_gates(tmp_path, m
         checks = summary['checks']
         assert checks['exploratory_assets'] and checks['condition_parameters_logged'], checks
         assert digests == log_digests(tmp_path / 'baseline', 2)
+
+
+def test_front_ends_only_for_followup_baselines():
+    from acoustic_deepfake_robustness.exploratory import apply_front_end, front_end
+    assert front_end('baseline') is None and front_end('room_device') is None
+    assert front_end('baseline_fmax7k') == {'max_hz': 7000.0}
+    level = front_end('baseline_level_norm')
+    x = np.r_[np.full(16000, .5), np.full(16000, .9)]  # padding must not affect the measured level
+    y = apply_front_end(x, 16000, level)
+    assert rms(y[:16000]) == pytest.approx(level['level_rms'], rel=1e-5)
+    assert apply_front_end(x, 16000, front_end('baseline_fmax7k')) is x
+
+
+def test_logmel_fmax_override_keeps_shape_and_ignores_the_top_band():
+    import torch
+    from acoustic_deepfake_robustness.features import LogMel
+    t = np.arange(32000) / RATE
+    tone = torch.tensor(np.sin(2 * np.pi * 7600 * t), dtype=torch.float32)
+    full, cut = LogMel()(tone), LogMel(max_hz=7000)(tone)
+    assert full.shape == cut.shape == (80, 197)
+    assert cut.max() < full.max() - 10  # a 7.6 kHz tone falls outside every 0-7 kHz filter
+
+
+def test_followup_stages_and_front_end_training(tmp_path, monkeypatch):
+    """room_device / room_codec apply the right stages; a front-end baseline needs its own normalization."""
+    import csv
+    import soundfile as sf
+    import torch
+    from acoustic_deepfake_robustness import train as training
+    from tests.test_model_pipeline import audio_digest
+
+    assert aug.STAGES['room_device'] == {'room', 'device'} and aug.STAGES['room_codec'] == {'room', 'codec'}
+    assert not aug.STAGES['baseline_fmax7k'] and not aug.STAGES['baseline_level_norm']
+    torch.set_num_threads(1)
+    root = tmp_path / 'audio'; root.mkdir()
+    manifests = tmp_path / 'manifests'; manifests.mkdir()
+    rng = np.random.default_rng(9)
+    for split, count in [('train', 8), ('validation', 4)]:
+        rows = []
+        for i in range(count):
+            name = f'{split}_{i}.wav'
+            sf.write(root / name, rng.normal(0, .05 * (1 + i % 3), 32000).astype('float32'), 16000)
+            rows.append({'path': name, 'label': str(i % 2), 'audio_sha256': audio_digest(root / name), 'source_split': split})
+        with (manifests / f'{split}.csv').open('w', newline='') as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
+    monkeypatch.setitem(training.CONFIG['training'], 'epochs', 1)
+    monkeypatch.setitem(training.CONFIG['training'], 'batch_size', 4)
+    pools = ([('rir', measured_like_rir(.4, length=4000))], [])
+    monkeypatch.setattr(training, 'load_asset_pools', lambda manifest, root: pools)
+    plain = tmp_path / 'normalization.json'
+    training.prepare_normalization(root, manifests / 'train.csv', plain)
+    with pytest.raises(ValueError):
+        training.prepare_normalization(root, manifests / 'train.csv', tmp_path / 'x.json', 'room')
+    level_norm = tmp_path / 'normalization_level.json'
+    training.prepare_normalization(root, manifests / 'train.csv', level_norm, 'baseline_level_norm')
+    assert json.loads(level_norm.read_text())['front_end'] == {'level_rms': pytest.approx(.1593, rel=1e-3)}
+    with pytest.raises(ValueError):
+        training.train(root, None, tmp_path / 'wrong', 'baseline_level_norm', 0, plain, manifests)
+    with pytest.raises(ValueError):
+        training.train(root, None, tmp_path / 'wrong2', 'baseline', 0, level_norm, manifests)
+    training.train(root, None, tmp_path / 'level', 'baseline_level_norm', 0, level_norm, manifests)
+    checkpoint = torch.load(tmp_path / 'level' / 'checkpoint.pt', weights_only=True)
+    assert checkpoint['front_end'] == {'level_rms': pytest.approx(.1593, rel=1e-3)}
+    training.train(root, None, tmp_path / 'rd', 'room_device', 0, plain, manifests)
+    logged = [json.loads(line) for line in (tmp_path / 'rd' / 'augmentation_epoch_01.jsonl').read_text().splitlines()]
+    applied = [r for r in logged if r['applied']]
+    assert applied and all({'rir_id', 'speaker_hp_hz', 'mic_lp_hz'} <= r.keys() and 'snr_db' not in r for r in applied)

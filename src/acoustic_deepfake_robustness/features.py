@@ -7,9 +7,10 @@ from .config import CONFIG
 
 
 class LogMel(nn.Module):
-    def __init__(self):
+    def __init__(self, max_hz=None):
+        """max_hz overrides the configured upper mel edge (post-hoc fmax control only)."""
         super().__init__()
-        c = CONFIG['features']
+        c = {**CONFIG['features'], **({'max_hz': max_hz} if max_hz is not None else {})}
         self.n_fft, self.hop = c['fft_samples'], c['hop_samples']
         self.register_buffer('window', torch.hann_window(c['window_samples'], periodic=True))
         # HTK scale, triangular filters on the FFT's actual frequency bins.

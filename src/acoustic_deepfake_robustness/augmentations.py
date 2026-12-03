@@ -15,7 +15,7 @@ from .config import AUDIO, AUGMENTATION, OPUS
 
 # Stages each condition applies, always in the physical order
 # speaker -> room -> noise -> microphone -> codec ('device' = speaker and microphone).
-# The last three conditions are post-hoc exploratory controls: synthetic_room and
+# The conditions after 'full' are post-hoc exploratory controls: synthetic_room and
 # noise_lowpass differ from room and noise only in the asset pools the caller passes.
 STAGES = {
     'baseline': frozenset(),
@@ -27,9 +27,17 @@ STAGES = {
     'synthetic_room': frozenset({'room'}),
     'noise_lowpass': frozenset({'noise'}),
     'full_without_noise': frozenset({'device', 'room', 'codec'}),
+    # Follow-up controls (post hoc): which stage removes room's benefit, and two
+    # unaugmented baselines that differ only in their input front end (see exploratory.py).
+    'room_device': frozenset({'device', 'room'}),
+    'room_codec': frozenset({'room', 'codec'}),
+    'baseline_fmax7k': frozenset(),
+    'baseline_level_norm': frozenset(),
 }
 MAIN_CONDITIONS = ('baseline', 'room', 'noise', 'device', 'codec', 'full')
-EXPLORATORY_CONDITIONS = ('synthetic_room', 'full_without_noise', 'noise_lowpass')
+EXPLORATORY_CONDITIONS = ('synthetic_room', 'full_without_noise', 'noise_lowpass',
+                          'room_device', 'room_codec', 'baseline_fmax7k', 'baseline_level_norm')
+FOLLOWUP_CONDITIONS = EXPLORATORY_CONDITIONS[3:]
 
 
 def _wave(x):

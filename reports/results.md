@@ -231,3 +231,23 @@ sensitivity measurements, not corrected results.
   −5.3, +8.8, −3.9 pp. Against baseline it is still worse in every seed (replay +13.0,
   clean +12.1 pp). **Filling the top band in fakes does not explain why noise augmentation
   hurts.** The cause of the noise result remains unexplained.
+
+### Post-hoc diagnostics without new training (added 2026-12-03, after the critique)
+
+- **Validation → clean-test shift** (`reports/exploratory/split_shift/`, no model run). The
+  7.5 kHz cue that separates training fakes (AUC 0.24) reverses on the clean test (AUC 0.98):
+  clean-test fakes have more top-band energy than clean-test real clips. 1,829 of 2,000 training
+  fake file names carry an MP3 stage; none of the 544 clean-test fakes do. Validation fakes with
+  and without that marker are separated equally well, so the marker alone does not explain the
+  drop. Whether the test split uses unseen synthesis systems or speakers was not verified from the
+  FoR paper and remains a limitation.
+- **Noise result** (`reports/exploratory/noise_diagnostics/`, seed 0 models, clean validation
+  only). No pipeline bug found: SNR, noise-file choice and redraws are balanced across labels in
+  every seed; re-mixing logged clips reproduces the logged SNR exactly; on noisy validation clips
+  the noise model beats the baseline (ΔEER −14.0 pp at 10 dB, −5.4 pp at 30 dB). Two noise files
+  are strongly periodic and should be checked by listening (examples in `data/listening/noise/`).
+  The cause of the test-set harm remains unexplained.
+- **Follow-up runs** (room + device, room + Opus, a 0–7 kHz baseline, a level-normalized
+  baseline) are implemented and planned (dated addendum in `reports/exploratory_analysis_plan.md`)
+  but not trained; see `reports/followup/README.md`.
+

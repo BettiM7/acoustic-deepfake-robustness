@@ -23,12 +23,11 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from acoustic_deepfake_robustness.augmentations import epoch_gates
+from acoustic_deepfake_robustness.augmentations import FOLLOWUP_CONDITIONS, STAGES, epoch_gates
 from acoustic_deepfake_robustness.config import CONFIG, config_digest
 from acoustic_deepfake_robustness.evaluate import metrics, validation_cutoff
-from acoustic_deepfake_robustness.features import LogMel
 from acoustic_deepfake_robustness.model import SpeechCNN
-from acoustic_deepfake_robustness.train import clean_scores, read_manifest
+from acoustic_deepfake_robustness.train import clean_scores, feature_for, read_manifest
 
 # Parameters each condition must log on an augmented clip.
 REQUIRED = {
@@ -41,7 +40,9 @@ REQUIRED['full'] = set().union(*REQUIRED.values())
 REQUIRED['synthetic_room'] = REQUIRED['room']
 REQUIRED['noise_lowpass'] = REQUIRED['noise']
 REQUIRED['full_without_noise'] = REQUIRED['device'] | REQUIRED['room'] | REQUIRED['codec']
-EXPECTED_BACKEND = {'codec': 'cache', 'full': 'online', 'full_without_noise': 'online'}
+REQUIRED['room_device'] = REQUIRED['device'] | REQUIRED['room']
+REQUIRED['room_codec'] = REQUIRED['room'] | REQUIRED['codec']
+EXPECTED_BACKEND = {'codec': 'cache', 'full': 'online', 'full_without_noise': 'online', 'room_codec': 'online'}
 # Logged asset-ID prefixes that exploratory conditions must use on every augmented clip.
 EXPECTED_ASSET_PREFIX = {'synthetic_room': ('rir_id', 'synthetic/'), 'noise_lowpass': ('noise_id', 'lowpass/')}
 EXPLORATORY_CONFIG = Path('configs/exploratory.yaml')
@@ -74,7 +75,9 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
     checks['git_dirty_false'] = env.get('git_dirty') is False
     checks['config'] = sha256(run / 'config.yaml') == freeze['config_sha256'] == env['config_sha256']
     checks['resolved_config'] = env['resolved_config_sha256'] == config_digest(CONFIG)
-    checks['normalization'] = sha256(run / 'normalization.json') == freeze['normalization']['sha256'] == env['normalization_sha256']
+    # Follow-up baselines with their own front end have their own normalization file.
+    expected_norm = freeze.get('normalization_by_condition', {}).get(condition, freeze['normalization'])
+    checks['normalization'] = sha256(run / 'normalization.json') == expected_norm['sha256'] == env['normalization_sha256']
     checks['manifests'] = env['manifest_sha256'] == freeze['manifest_sha256']
     checks['uv_lock'] = env['uv_lock_sha256'] == freeze['uv_lock_sha256']
 
@@ -97,7 +100,7 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
         logs_ok &= (len(rows) == len(train) and [r['path'] for r in rows] == [train[i]['path'] for i in order]
                     and all(r['label'] == labels[r['path']] for r in rows)
                     and [r['gate'] for r in rows] == gates)
-        applied_ok &= [r['applied'] for r in rows] == [g and condition != 'baseline' for g in gates]
+        applied_ok &= [r['applied'] for r in rows] == [g and bool(STAGES[condition]) for g in gates]
         for r in rows:
             if r['applied']:
                 applied_count += 1
@@ -113,7 +116,7 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
     checks['applied_exactly_on_gated_clips'] = bool(applied_ok)
     checks['condition_parameters_logged'] = bool(params_ok)
     checks['codec_backend'] = bool(backend_ok)
-    if condition in EXPECTED_ASSET_PREFIX or condition == 'full_without_noise':
+    if condition in EXPECTED_ASSET_PREFIX or condition == 'full_without_noise' or condition in FOLLOWUP_CONDITIONS:
         checks['exploratory_assets'] = bool(assets_ok)
         checks['exploratory_config'] = env.get('exploratory_config_sha256') == sha256(EXPLORATORY_CONFIG)
 
@@ -127,7 +130,9 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
     if inference:
         model = SpeechCNN()
         model.load_state_dict(selected['model'])
-        _, again = clean_scores(model, LogMel(), val, data_root, selected['normalization'], CONFIG['training']['batch_size'])
+        front = selected.get('front_end')
+        _, again = clean_scores(model, feature_for(front), val, data_root, selected['normalization'],
+                                CONFIG['training']['batch_size'], front=front)
         checks['reload_reproduces_validation_scores'] = bool(np.allclose(again, s, atol=1e-5))
     summary = {'condition': condition, 'seed': seed, 'selected_epoch': selected['epoch'],
                'augmented_clip_epochs': applied_count, 'noise_redraws': redraws,

@@ -59,9 +59,8 @@ def score_checkpoint(checkpoint_path, manifest_path, data_root, output_dir, free
     import json
     from pathlib import Path
     import torch
-    from .features import LogMel
     from .model import SpeechCNN
-    from .train import check_overlap, clean_scores, read_manifest, verify_freeze
+    from .train import check_overlap, clean_scores, feature_for, read_manifest, verify_freeze
     from .config import CONFIG, CONFIG_PATH, config_digest
 
     checkpoint_path, manifest_path, output_dir = Path(checkpoint_path), Path(manifest_path), Path(output_dir)
@@ -101,8 +100,10 @@ def score_checkpoint(checkpoint_path, manifest_path, data_root, output_dir, free
             raise ValueError('Evaluation manifest contains an explicitly excluded path')
     model = SpeechCNN()
     model.load_state_dict(checkpoint['model'])
-    labels, scores = clean_scores(model, LogMel(), rows, Path(data_root),
-                                  checkpoint['normalization'], CONFIG['training']['batch_size'])
+    # Follow-up baselines carry their own input front end; every other checkpoint has none.
+    front = checkpoint.get('front_end')
+    labels, scores = clean_scores(model, feature_for(front), rows, Path(data_root),
+                                  checkpoint['normalization'], CONFIG['training']['batch_size'], front=front)
     result = metrics(labels, scores, checkpoint['validation_cutoff'])
     output_dir.mkdir(parents=True)
     (output_dir / 'metrics.json').write_text(json.dumps(result, indent=2, allow_nan=False))

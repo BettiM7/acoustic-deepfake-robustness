@@ -24,3 +24,14 @@ noise_floor:
   hop_ms: 10
   # Ratio of these frame-energy percentiles over the non-padded part (rough SNR bound).
   percentiles: [10, 90]
+# Follow-up controls (added 2026-12-03, after the exploratory results; see the dated
+# addendum in reports/exploratory_analysis_plan.md). Trained into runs/followup.
+followup:
+  # Baseline whose log-mel bank stops at 7 kHz: 80 HTK bins over 0-7 kHz, so the
+  # 7-8 kHz band (the strongest training cue, reversed on the clean test) is never seen.
+  fmax7k_max_hz: 7000
+  # Baseline whose every input clip (training, validation, test) is scaled to this RMS over
+  # its non-padded part, then the 0.99 peak ceiling. Value = median non-padded RMS of the
+  # 4,000 prepared training clips (reports/exploratory/input_sensitivity/provenance.json,
+  # -15.96 dBFS); computed from training clips only.
+  level_norm_target_rms: 0.159299743653198

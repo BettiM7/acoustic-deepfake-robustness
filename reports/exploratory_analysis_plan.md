@@ -98,3 +98,44 @@ Construction details fixed in advance (`configs/exploratory.yaml`):
 
 Three seeds, unpaired 816-clip replay set, a single replay setup, a small RIR pool, and a
 test set already examined. Conclusions apply to this setup only.
+
+## Addendum, 2026-12-03: follow-up conditions (written after the exploratory results)
+
+Added after the results of sections A-C had been seen, in response to an external critique.
+Everything here is post hoc twice over: it never replaces or re-ranks the main or section C
+results. Written before any of these runs was trained. Runs go to `runs/followup/`, under
+their own freeze record (`reports/followup/protocol_freeze.json`) and tag; seeds 0, 42 and
+1234 if time allows, seed 0 alone otherwise (then no direction is called "consistent").
+Same data, model, optimizer, epochs, clip order, gates and checkpoint/cutoff rules as the
+main runs; scored on the clean and replay test sets like section C.
+
+| Condition | Compared with | Question |
+|---|---|---|
+| `room_device` | `room`, `full_without_noise` | Does adding the speaker/microphone filters to room remove room's benefit? |
+| `room_codec` | `room`, `full_without_noise` | Does adding online Opus to room remove room's benefit? |
+| `baseline_fmax7k` | baseline | Does a baseline that never sees 7-8 kHz transfer better to the clean test? |
+| `baseline_level_norm` | baseline | Does a baseline that cannot use absolute level transfer differently? |
+
+Construction (`configs/exploratory.yaml`, `followup`):
+- `room_device`: speaker → room → microphone, one shared gate. `room_codec`: room → online
+  Opus. Both use the measured RIRs and the main parameter ranges.
+- `baseline_fmax7k`: no augmentation; the 80 HTK mel bins span 0-7 kHz instead of 0-8 kHz,
+  for training, validation and test. Its own scalar normalization, fitted on clean training
+  clips with that front end.
+- `baseline_level_norm`: no augmentation; every clip (training, validation, test) is scaled
+  to the median training RMS over its non-padded part (-15.96 dBFS), then the 0.99 peak
+  ceiling. Its own scalar normalization, fitted on level-normalized clean training clips.
+
+How results are read (fixed in advance):
+- `room_device` or `room_codec` worse than `room` on replay in every seed, while the other is
+  not: that stage is implicated in removing room's benefit. Both worse: no single stage is
+  identified. Measured RIRs already contain device coloration, so a `room_device` result is
+  not read as "device effects hurt".
+- `baseline_fmax7k` better than baseline on the clean test in every seed: consistent with the
+  reversed 7.5 kHz cue (`reports/exploratory/split_shift/`) driving part of the validation →
+  test drop. No change: the top band is not shown to be the cause.
+- `baseline_level_norm` worse than baseline on replay in every seed: consistent with the
+  input-sensitivity finding that replay's higher level helps the models. Better or mixed is
+  reported as is.
+- These two baselines change the input representation, so their comparison with the
+  augmentation conditions is descriptive only.

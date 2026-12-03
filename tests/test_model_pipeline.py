@@ -200,7 +200,7 @@ def test_best_checkpoint_survives_later_worse_validation(tmp_path, monkeypatch):
     monkeypatch.setitem(training.CONFIG['training'], 'epochs', 3)
     monkeypatch.setitem(training.CONFIG['training'], 'batch_size', 2)
     validation_scores = iter(([-3., 3.], [-1., 1.], [1., -1.]))
-    monkeypatch.setattr(training, 'clean_scores', lambda *args: ([0, 1], next(validation_scores)))
+    monkeypatch.setattr(training, 'clean_scores', lambda *args, **kwargs: ([0, 1], next(validation_scores)))
     out = tmp_path / 'run'
     norm = tmp_path / 'normalization.json'
     training.prepare_normalization(root, manifests / 'train.csv', norm)
