@@ -13,6 +13,25 @@ from scipy import signal
 from .config import AUDIO, AUGMENTATION, OPUS
 
 
+# Stages each condition applies, always in the physical order
+# speaker -> room -> noise -> microphone -> codec ('device' = speaker and microphone).
+# The last three conditions are post-hoc exploratory controls: synthetic_room and
+# noise_lowpass differ from room and noise only in the asset pools the caller passes.
+STAGES = {
+    'baseline': frozenset(),
+    'room': frozenset({'room'}),
+    'noise': frozenset({'noise'}),
+    'device': frozenset({'device'}),
+    'codec': frozenset({'codec'}),
+    'full': frozenset({'device', 'room', 'noise', 'codec'}),
+    'synthetic_room': frozenset({'room'}),
+    'noise_lowpass': frozenset({'noise'}),
+    'full_without_noise': frozenset({'device', 'room', 'codec'}),
+}
+MAIN_CONDITIONS = ('baseline', 'room', 'noise', 'device', 'codec', 'full')
+EXPLORATORY_CONDITIONS = ('synthetic_room', 'full_without_noise', 'noise_lowpass')
+
+
 def _wave(x):
     x = np.asarray(x, dtype=np.float64)
     if x.ndim != 1 or not len(x) or not np.isfinite(x).all():
@@ -130,29 +149,30 @@ def augment(x, rate: int, valid_samples: int, condition: str, apply: bool, rng, 
     sampled bitrate. The full chain always encodes its freshly transformed audio.
     """
     x = _wave(x)
-    if condition not in {'baseline', 'room', 'noise', 'device', 'codec', 'full'}:
+    if condition not in STAGES:
         raise ValueError('Unknown condition')
+    stages = STAGES[condition]
     if codec_loader is not None and condition != 'codec':
         raise ValueError('Cached codec loading is supported only for codec-only augmentation')
     info = {'condition': condition, 'applied': bool(apply and condition != 'baseline')}
     if not info['applied']:
         return x.copy(), info
     y = x.copy()
-    if condition in {'device', 'full'}:
+    if 'device' in stages:
         hp = rng.uniform(*AUGMENTATION['speaker_highpass_hz'])
         lp = rng.uniform(*AUGMENTATION['speaker_lowpass_hz'])
         y = device_filter(y, rate, hp, lp)
         info.update(speaker_hp_hz=float(hp), speaker_lp_hz=float(lp))
-    if condition in {'room', 'full'}:
+    if 'room' in stages:
         if rir is None:
             raise ValueError('RIR required')
         y = room(y, rir)
-    if condition in {'noise', 'full'}:
+    if 'noise' in stages:
         if noise is None:
             raise ValueError('Noise required')
         y, details = noise_mix(y, noise, rng.uniform(*AUGMENTATION['noise_snr_db']), valid_samples, rng)
         info.update(details)
-    if condition in {'device', 'full'}:
+    if 'device' in stages:
         hp = rng.uniform(*AUGMENTATION['microphone_highpass_hz'])
         lp = rng.uniform(*AUGMENTATION['microphone_lowpass_hz'])
         y = device_filter(y, rate, hp, lp)
@@ -160,7 +180,7 @@ def augment(x, rate: int, valid_samples: int, condition: str, apply: bool, rng, 
     # Prevent encoder input clipping; retain the common attenuation in the log.
     y, gain = peak_ceiling(y)
     info['pre_codec_gain'] = gain
-    if condition in {'codec', 'full'}:
+    if 'codec' in stages:
         bitrate = int(rng.choice(OPUS['bitrates_kbps']))
         if codec_loader is None:
             y = opus_roundtrip(y, rate, bitrate)
@@ -181,12 +201,14 @@ def augment_from_pools(x, rate: int, valid_samples: int, condition: str, apply: 
     """Select named assets from preloaded (ID, waveform) pools and log their IDs."""
     rir = noise = None
     selected = {}
-    if apply and condition in {'room', 'full'}:
+    if condition not in STAGES:
+        raise ValueError('Unknown condition')
+    if apply and 'room' in STAGES[condition]:
         if not rirs:
             raise ValueError('RIR pool is empty')
         rir_id, rir = rirs[int(rng.integers(len(rirs)))]
         selected['rir_id'] = str(rir_id)
-    if apply and condition in {'noise', 'full'}:
+    if apply and 'noise' in STAGES[condition]:
         if not noises:
             raise ValueError('Noise pool is empty')
         noise_id, noise = noises[int(rng.integers(len(noises)))]

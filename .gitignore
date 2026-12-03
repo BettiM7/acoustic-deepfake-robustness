@@ -48,7 +48,7 @@ checkpoints/
 # Run records (config, history, metrics, per-clip scores, environment) are tracked;
 # heavy or redundant run files stay local. Checkpoints are covered by *.pt below.
 runs/**/augmentation_epoch_*.jsonl
-runs/*/manifests/
+runs/**/manifests/
 # Superseded normalization files that training rejects; normalization_v3.json is tracked.
 runs/normalization.json
 runs/normalization_v2.json

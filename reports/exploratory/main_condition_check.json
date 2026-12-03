@@ -1,0 +1,96 @@
+{
+  "scope": "first 30 clips of epochs [1]; logged fields only (waveforms were not saved during training)",
+  "all_passed": true,
+  "runs": {
+    "room_seed0/epoch1": {
+      "clips": 30,
+      "augmented": 17,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "noise_seed0/epoch1": {
+      "clips": 30,
+      "augmented": 17,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "device_seed0/epoch1": {
+      "clips": 30,
+      "augmented": 17,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "codec_seed0/epoch1": {
+      "clips": 30,
+      "augmented": 17,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "full_seed0/epoch1": {
+      "clips": 30,
+      "augmented": 17,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "room_seed42/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "noise_seed42/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "device_seed42/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "codec_seed42/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "full_seed42/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "room_seed1234/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "noise_seed1234/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "device_seed1234/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "codec_seed1234/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    },
+    "full_seed1234/epoch1": {
+      "clips": 30,
+      "augmented": 15,
+      "mismatched_positions": [],
+      "passed": true
+    }
+  }
+}

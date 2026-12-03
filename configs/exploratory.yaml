@@ -1,0 +1,26 @@
+# Post-hoc exploratory controls (reports/exploratory_analysis_plan.md).
+# Kept separate from experiment.yaml, whose hash is recorded in the main runs and
+# in the normalization artifact; every main-study setting still comes from there.
+main_freeze_tag: protocol-freeze-20261202-r2
+synthetic_room:
+  # One synthetic RIR per measured RIR, in asset-manifest order, so a clip that draws
+  # RIR index k in `room` draws synthetic RIR k in `synthetic_room` (same parameter RNG).
+  generator_seed: 20261203
+  # Direct sound = samples up to this long after the RIR peak (for DRR).
+  direct_window_ms: 2.5
+  # Schroeder energy-decay range fitted for T30, extrapolated to 60 dB.
+  t30_fit_db: [-5, -35]
+lowpass:
+  # Shared by the low-passed noise condition and the 7 kHz rescoring variant.
+  # Elliptic rather than Butterworth: an 8th-order Butterworth at 7 kHz only reaches
+  # about -49 dB at 7.5 kHz; this design reaches about -84 dB, so the 7.5-8 kHz band stays empty.
+  type: elliptic
+  order: 8
+  cutoff_hz: 7000
+  passband_ripple_db: 0.1
+  stopband_attenuation_db: 80
+noise_floor:
+  frame_ms: 25
+  hop_ms: 10
+  # Ratio of these frame-energy percentiles over the non-padded part (rough SNR bound).
+  percentiles: [10, 90]

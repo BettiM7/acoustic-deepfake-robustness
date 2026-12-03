@@ -12,6 +12,14 @@ Preconditions, checked before any held-out audio is read:
 
 Complete outputs are skipped. An incomplete output folder stops the script; it never
 deletes anything. Writes reports/heldout/scoring.json.
+
+Post-hoc exploratory runs are scored the same way with their own plan, freeze record,
+verification report and log, e.g.
+  --runs runs/exploratory --conditions synthetic_room full_without_noise
+  --plan reports/exploratory_analysis_plan.md
+  --freeze-record reports/exploratory/protocol_freeze.json
+  --verification reports/exploratory/run_verification.json
+  --output reports/exploratory/scoring.json
 """
 import argparse
 import hashlib
@@ -21,11 +29,12 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from acoustic_deepfake_robustness.augmentations import EXPLORATORY_CONDITIONS, MAIN_CONDITIONS
 from acoustic_deepfake_robustness.config import CONFIG
 from acoustic_deepfake_robustness.evaluate import score_checkpoint
 from acoustic_deepfake_robustness.train import verify_freeze
 
-CONDITIONS = ('baseline', 'room', 'noise', 'device', 'codec', 'full')
+CONDITIONS = MAIN_CONDITIONS
 CHECKPOINTS = {'selected': 'checkpoint.pt', 'last': 'last_checkpoint.pt'}
 SPLITS = ('clean_test', 'replay_test')
 OUTPUT_FILES = ('metrics.json', 'provenance.json', 'scores.csv')
@@ -36,11 +45,11 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def jobs(runs_dir, seeds):
+def jobs(runs_dir, seeds, conditions=CONDITIONS):
     """(run, checkpoint role, split, output folder) in a fixed order."""
     return [(runs_dir / f'{condition}_seed{seed}', role, split,
              runs_dir / f'{condition}_seed{seed}' / 'heldout' / f'{role}_{split}')
-            for seed in seeds for condition in CONDITIONS for role in CHECKPOINTS for split in SPLITS]
+            for seed in seeds for condition in conditions for role in CHECKPOINTS for split in SPLITS]
 
 
 def output_status(folder: Path) -> str:
@@ -49,13 +58,13 @@ def output_status(folder: Path) -> str:
     return 'complete' if all((folder / name).exists() for name in OUTPUT_FILES) else 'incomplete'
 
 
-def check_preconditions(runs_dir, seeds, tag, verification):
-    if not PLAN.exists():
-        raise SystemExit(f'{PLAN} is missing: write the analysis plan before scoring')
+def check_preconditions(runs_dir, seeds, tag, verification, conditions=CONDITIONS, plan=PLAN):
+    if not Path(plan).exists():
+        raise SystemExit(f'{plan} is missing: write the analysis plan before scoring')
     report = json.loads(verification.read_text())
     if report.get('freeze_tag') != tag or not report.get('all_passed'):
         raise SystemExit(f'{verification} did not pass at {tag}; run scripts/verify_runs.py first')
-    expected = {f'{c}_seed{s}' for s in seeds for c in CONDITIONS}
+    expected = {f'{c}_seed{s}' for s in seeds for c in conditions}
     missing = expected - {name for name, r in report['runs'].items() if r.get('passed')}
     if missing:
         raise SystemExit(f'Runs not verified: {sorted(missing)}')
@@ -67,7 +76,11 @@ def check_preconditions(runs_dir, seeds, tag, verification):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--freeze-tag', default=None,
-                        help='Defaults to the current tag in reports/pipeline/protocol_freeze.json')
+                        help='Defaults to the current tag in --freeze-record')
+    parser.add_argument('--freeze-record', type=Path, default=Path('reports/pipeline/protocol_freeze.json'))
+    parser.add_argument('--conditions', nargs='+', choices=[*MAIN_CONDITIONS, *EXPLORATORY_CONDITIONS],
+                        default=list(CONDITIONS))
+    parser.add_argument('--plan', type=Path, default=PLAN)
     parser.add_argument('--seeds', type=int, nargs='+', default=CONFIG['training']['seeds'])
     parser.add_argument('--data-root', type=Path, default=Path('data'))
     parser.add_argument('--runs', type=Path, default=Path('runs'))
@@ -76,10 +89,10 @@ def main():
     parser.add_argument('--dry-run', action='store_true', help='Check preconditions and list jobs only')
     args = parser.parse_args()
 
-    tag = args.freeze_tag or json.loads(Path('reports/pipeline/protocol_freeze.json').read_text())['current']['tag']
+    tag = args.freeze_tag or json.loads(args.freeze_record.read_text())['current']['tag']
     freeze = verify_freeze(tag)
-    check_preconditions(args.runs, args.seeds, tag, args.verification)
-    todo = jobs(args.runs, args.seeds)
+    check_preconditions(args.runs, args.seeds, tag, args.verification, args.conditions, args.plan)
+    todo = jobs(args.runs, args.seeds, args.conditions)
     status = {folder: output_status(folder) for *_, folder in todo}
     blocked = [folder for folder, s in status.items() if s == 'incomplete']
     pending = [job for job in todo if status[job[3]] == 'missing']
@@ -109,7 +122,8 @@ def main():
     log['sessions'].append({
         'finished_utc': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'freeze_tag': tag, 'freeze_commit': freeze['freeze_commit'],
-        'analysis_plan_sha256': sha256(PLAN),
+        'analysis_plan': str(args.plan),
+        'analysis_plan_sha256': sha256(args.plan),
         'run_verification_sha256': sha256(args.verification),
         'manifest_sha256': {f'{s}.csv': sha256(Path('manifests') / f'{s}.csv') for s in SPLITS},
         'scored': timings,

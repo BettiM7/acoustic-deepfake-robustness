@@ -1,0 +1,12 @@
+{
+  "generator_seed": 20261203,
+  "direct_window_ms": 2.5,
+  "t30_fit_db": [
+    -5,
+    -35
+  ],
+  "pool_sha256": "ce111ee93f90a5141542451c1e2f15225e59e26451e570ee155d5a083570896c",
+  "count": 16,
+  "max_abs_t60_error_s": 0.012127683870646111,
+  "max_abs_drr_error_db": 2.6645352591003757e-15
+}

@@ -17,7 +17,8 @@ from torch import nn
 from tqdm import tqdm
 
 from .assets import load_asset_pools
-from .augmentations import augment_from_pools, epoch_gates, parameter_rng
+from .augmentations import (EXPLORATORY_CONDITIONS, MAIN_CONDITIONS, STAGES, augment_from_pools,
+                            epoch_gates, parameter_rng)
 from .codec_cache import codec_loader, ffmpeg_build
 from .config import AUDIO, CONFIG, CONFIG_PATH, config_digest, feature_config_digest
 from .data import prepare_audio
@@ -200,7 +201,7 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
           *, wandb_project=None, wandb_entity=None, freeze_tag=None):
     """Train one condition. With freeze_tag, refuse to start unless that tag is HEAD
     and no protocol file differs from it; the tag is recorded in environment.json."""
-    if condition not in ('baseline', 'room', 'noise', 'device', 'codec', 'full'):
+    if condition not in STAGES:
         raise ValueError('Unknown condition')
     freeze = verify_freeze(freeze_tag) if freeze_tag is not None else {'freeze_tag': None, 'freeze_commit': None}
     root, output, manifest_dir = Path(root), Path(output), Path(manifest_dir)
@@ -223,7 +224,18 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
     if not np.isfinite(norm['mean']) or not np.isfinite(norm['std']) or norm['std'] <= 0:
         raise ValueError('Invalid normalization moments')
     rirs, noises = (load_asset_pools(manifest_dir / 'augmentation_assets.csv', root)
-                    if condition in ('room', 'noise', 'full') else ((), ()))
+                    if STAGES[condition] & {'room', 'noise'} else ((), ()))
+    exploratory = {}
+    if condition in EXPLORATORY_CONDITIONS:
+        # Imported here so main-study runs do not depend on the exploratory config file.
+        from .exploratory import EXPLORATORY_CONFIG_PATH, lowpass_noise_pool, pool_digest, synthetic_rir_pool
+        if condition == 'synthetic_room':
+            rirs, _ = synthetic_rir_pool(rirs)
+        if condition == 'noise_lowpass':
+            noises = lowpass_noise_pool(noises)
+        exploratory = {'exploratory_config_sha256': sha256(EXPLORATORY_CONFIG_PATH),
+                       'rir_pool_sha256': pool_digest(rirs) if rirs else None,
+                       'noise_pool_sha256': pool_digest(noises) if noises else None}
     build = ffmpeg_build() if condition == 'codec' else None
     if condition == 'codec' and cache is None:
         raise ValueError('Codec-only training requires the precomputed cache')
@@ -244,7 +256,7 @@ def train(root, cache, output, condition, seed, normalization_path, manifest_dir
                    'seed': seed, 'condition': condition,
                    'config_sha256': config_hash,
                    'resolved_config_sha256': config_digest(CONFIG),
-                   'normalization_sha256': sha256(normalization_path)}
+                   'normalization_sha256': sha256(normalization_path), **exploratory}
     (output / 'environment.json').write_text(json.dumps(environment, indent=2))
     torch.manual_seed(seed)
     model, feature = SpeechCNN(), LogMel()
@@ -321,7 +333,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--normalization', type=Path)
     parser.add_argument('--manifest-dir', type=Path, default=Path('manifests'))
-    parser.add_argument('--condition', choices=['baseline', 'room', 'noise', 'device', 'codec', 'full'])
+    parser.add_argument('--condition', choices=[*MAIN_CONDITIONS, *EXPLORATORY_CONDITIONS])
     parser.add_argument('--seed', type=int)
     parser.add_argument('--wandb-project', help='Enable W&B logging to this project (default: disabled)')
     parser.add_argument('--wandb-entity', help='Optional W&B team or username')

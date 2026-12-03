@@ -11,6 +11,11 @@ HEAD and every existing run folder is classified:
 
 After training, scripts/verify_runs.py checks all runs (disable with --no-verify).
 Never reads held-out audio.
+
+Post-hoc exploratory controls use their own freeze record and runs folder, e.g.
+  --freeze-record reports/exploratory/protocol_freeze.json --runs runs/exploratory
+  --conditions synthetic_room full_without_noise
+Their verification also checks each seed's gates against the main baseline logs.
 """
 import argparse
 import json
@@ -21,10 +26,12 @@ from pathlib import Path
 
 import torch
 
+from acoustic_deepfake_robustness.augmentations import EXPLORATORY_CONDITIONS, MAIN_CONDITIONS
 from acoustic_deepfake_robustness.config import CONFIG
 from acoustic_deepfake_robustness.train import verify_freeze
 
-CONDITIONS = ('baseline', 'room', 'noise', 'device', 'codec', 'full')
+CONDITIONS = MAIN_CONDITIONS
+MAIN_RUNS = Path('runs')
 
 
 def run_status(run: Path, freeze_tag: str, epochs: int) -> str:
@@ -62,9 +69,11 @@ def plan(runs_dir, seeds, conditions, freeze_tag, epochs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--freeze-tag', default=None,
-                        help='Defaults to the current tag in reports/pipeline/protocol_freeze.json')
+                        help='Defaults to the current tag in --freeze-record')
+    parser.add_argument('--freeze-record', type=Path, default=Path('reports/pipeline/protocol_freeze.json'))
     parser.add_argument('--seeds', type=int, nargs='+', default=CONFIG['training']['seeds'])
-    parser.add_argument('--conditions', nargs='+', choices=CONDITIONS, default=list(CONDITIONS))
+    parser.add_argument('--conditions', nargs='+', choices=[*MAIN_CONDITIONS, *EXPLORATORY_CONDITIONS],
+                        default=list(CONDITIONS))
     parser.add_argument('--data-root', type=Path, default=Path('data'))
     parser.add_argument('--cache', type=Path, default=Path('data/codec_cache'))
     parser.add_argument('--normalization', type=Path, default=Path('runs/normalization_v3.json'))
@@ -74,7 +83,10 @@ def main():
     parser.add_argument('--no-verify', action='store_true', help='Skip scripts/verify_runs.py at the end')
     args = parser.parse_args()
 
-    tag = args.freeze_tag or json.loads(Path('reports/pipeline/protocol_freeze.json').read_text())['current']['tag']
+    exploratory = set(args.conditions) & set(EXPLORATORY_CONDITIONS)
+    if exploratory and (set(args.conditions) & set(MAIN_CONDITIONS) or args.runs.resolve() == MAIN_RUNS.resolve()):
+        parser.error('exploratory conditions run alone, into their own --runs folder (e.g. runs/exploratory)')
+    tag = args.freeze_tag or json.loads(args.freeze_record.read_text())['current']['tag']
     verify_freeze(tag)  # fail fast instead of at the first run
     epochs = CONFIG['training']['epochs']
     todo, done, blocked = plan(args.runs, args.seeds, args.conditions, tag, epochs)
@@ -110,10 +122,14 @@ def main():
         print(f'  done in {(time.perf_counter() - start) / 60:.1f} min', flush=True)
 
     if not args.no_verify:
-        verified = subprocess.run([sys.executable, 'scripts/verify_runs.py', '--runs', str(args.runs),
-                                   '--data-root', str(args.data_root)])
+        command = [sys.executable, 'scripts/verify_runs.py', '--runs', str(args.runs),
+                   '--data-root', str(args.data_root), '--freeze-record', str(args.freeze_record)]
+        if exploratory:
+            command += ['--reference-runs', str(MAIN_RUNS),
+                        '--output', 'reports/exploratory/run_verification.json']
+        verified = subprocess.run(command)
         if verified.returncode != 0:
-            sys.exit('Run verification failed; see reports/pipeline/run_verification.json')
+            sys.exit('Run verification failed; see the run verification report')
 
 
 if __name__ == '__main__':

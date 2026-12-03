@@ -8,7 +8,10 @@ validation cutoff rule and metrics recomputed from saved scores, and (unless
 --skip-inference) reloading the checkpoint reproduces the clean-validation scores.
 
 Across runs of the same seed: every condition logged the same clips, labels and
-gates in every epoch. Writes reports/pipeline/run_verification.json.
+gates in every epoch. With --reference-runs (exploratory runs), each seed must also
+match the main baseline's logs. Exploratory runs must log only synthetic RIRs or
+low-passed noises where their condition requires it, and record the exploratory
+config hash. Writes reports/pipeline/run_verification.json (or --output).
 """
 import argparse
 import csv
@@ -35,11 +38,26 @@ REQUIRED = {
     'codec': {'bitrate_kbps', 'codec_backend'},
 }
 REQUIRED['full'] = set().union(*REQUIRED.values())
-EXPECTED_BACKEND = {'codec': 'cache', 'full': 'online'}
+REQUIRED['synthetic_room'] = REQUIRED['room']
+REQUIRED['noise_lowpass'] = REQUIRED['noise']
+REQUIRED['full_without_noise'] = REQUIRED['device'] | REQUIRED['room'] | REQUIRED['codec']
+EXPECTED_BACKEND = {'codec': 'cache', 'full': 'online', 'full_without_noise': 'online'}
+# Logged asset-ID prefixes that exploratory conditions must use on every augmented clip.
+EXPECTED_ASSET_PREFIX = {'synthetic_room': ('rir_id', 'synthetic/'), 'noise_lowpass': ('noise_id', 'lowpass/')}
+EXPLORATORY_CONFIG = Path('configs/exploratory.yaml')
 
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def log_digests(run, epochs):
+    """Per-epoch hash of the logged (path, label, gate) sequence."""
+    digests = []
+    for epoch in range(epochs):
+        rows = [json.loads(line) for line in (run / f'augmentation_epoch_{epoch + 1:02d}.jsonl').read_text().splitlines()]
+        digests.append(hashlib.sha256(json.dumps([[r['path'], r['label'], r['gate']] for r in rows]).encode()).hexdigest())
+    return digests
 
 
 def order_and_gates(seed, epoch, count):
@@ -71,7 +89,7 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
     checks['last_is_final_epoch'] = last['epoch'] == epochs and last['role'] == 'last_epoch_descriptive_only'
 
     labels = {r['path']: int(r['label']) for r in train}
-    logs_ok, applied_ok, params_ok, backend_ok = True, True, True, True
+    logs_ok, applied_ok, params_ok, backend_ok, assets_ok = True, True, True, True, True
     applied_count = redraws = 0
     for epoch in range(epochs):
         rows = [json.loads(line) for line in (run / f'augmentation_epoch_{epoch + 1:02d}.jsonl').read_text().splitlines()]
@@ -87,11 +105,17 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
                 redraws += r.get('noise_redraws', 0)
                 if condition in EXPECTED_BACKEND:
                     backend_ok &= r.get('codec_backend') == EXPECTED_BACKEND[condition]
+                if condition in EXPECTED_ASSET_PREFIX:
+                    key, prefix = EXPECTED_ASSET_PREFIX[condition]
+                    assets_ok &= str(r.get(key, '')).startswith(prefix)
         epoch_digests.append(hashlib.sha256(json.dumps([[r['path'], r['label'], r['gate']] for r in rows]).encode()).hexdigest())
     checks['order_labels_gates_match_seeded_streams'] = bool(logs_ok)
     checks['applied_exactly_on_gated_clips'] = bool(applied_ok)
     checks['condition_parameters_logged'] = bool(params_ok)
     checks['codec_backend'] = bool(backend_ok)
+    if condition in EXPECTED_ASSET_PREFIX or condition == 'full_without_noise':
+        checks['exploratory_assets'] = bool(assets_ok)
+        checks['exploratory_config'] = env.get('exploratory_config_sha256') == sha256(EXPLORATORY_CONFIG)
 
     with (run / 'validation_scores.csv').open(newline='') as stream:
         saved = list(csv.DictReader(stream))
@@ -111,8 +135,9 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
     return summary, epoch_digests
 
 
-def main(runs_dir, data_root, output, inference):
-    freeze = json.loads(Path('reports/pipeline/protocol_freeze.json').read_text())['current']
+def main(runs_dir, data_root, output, inference, freeze_record=Path('reports/pipeline/protocol_freeze.json'),
+         reference_runs=None):
+    freeze = json.loads(Path(freeze_record).read_text())['current']
     tag_commit = subprocess.run(['git', 'rev-list', '-n', '1', freeze['tag']], capture_output=True,
                                 text=True, check=True).stdout.strip()
     train, val = read_manifest('manifests/train.csv'), read_manifest('manifests/validation.csv')
@@ -130,8 +155,16 @@ def main(runs_dir, data_root, output, inference):
     matched = {}
     for seed in sorted({r['seed'] for r in results.values() if 'seed' in r}):
         names = [n for n, r in results.items() if r.get('seed') == seed and n in digests]
-        matched[str(seed)] = {'runs': names, 'same_clips_labels_gates_every_epoch':
-                              len({tuple(digests[n]) for n in names}) == 1}
+        same = len({tuple(digests[n]) for n in names}) == 1
+        matched[str(seed)] = {'runs': names, 'same_clips_labels_gates_every_epoch': same}
+        if reference_runs is not None:
+            reference = Path(reference_runs) / f'baseline_seed{seed}'
+            try:
+                ref = log_digests(reference, CONFIG['training']['epochs'])
+            except OSError:
+                ref = None
+            matched[str(seed)]['reference_run'] = str(reference)
+            matched[str(seed)]['same_clips_labels_gates_every_epoch'] = same and all(tuple(digests[n]) == tuple(ref or ()) for n in names)
     report = {'freeze_tag': freeze['tag'], 'freeze_commit': tag_commit,
               'scope': 'Training and clean-validation artifacts only; no held-out audio or scores. '
                        'Initialization equality across conditions is covered by fixture tests, not by saved artifacts.',
@@ -152,5 +185,9 @@ if __name__ == '__main__':
     parser.add_argument('--data-root', type=Path, default=Path('data'))
     parser.add_argument('--output', type=Path, default=Path('reports/pipeline/run_verification.json'))
     parser.add_argument('--skip-inference', action='store_true', help='Skip reloading checkpoints to rescore clean validation')
+    parser.add_argument('--freeze-record', type=Path, default=Path('reports/pipeline/protocol_freeze.json'))
+    parser.add_argument('--reference-runs', type=Path,
+                        help='Main-study runs folder; each seed must match its baseline logs (exploratory runs)')
     args = parser.parse_args()
-    raise SystemExit(0 if main(args.runs, args.data_root, args.output, not args.skip_inference) else 1)
+    raise SystemExit(0 if main(args.runs, args.data_root, args.output, not args.skip_inference,
+                               args.freeze_record, args.reference_runs) else 1)
