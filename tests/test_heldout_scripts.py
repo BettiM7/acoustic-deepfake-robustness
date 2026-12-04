@@ -122,3 +122,18 @@ def test_results_tables_from_saved_metrics(tmp_path):
     assert len(list(csv.DictReader((out / 'paired_deltas.csv').open()))) == 3 * 5 * 3 * len(analyze.METRICS)
     assert all((out / name).exists() for name in ('eer_by_condition.png', 'delta_eer.png', 'replay_operating_point.png'))
     assert 'Paired ΔEER' in (out / 'results_tables.md').read_text()
+
+
+def test_score_verification_without_checkpoints_writes_nothing(tmp_path):
+    """A clone has scores but no checkpoints: report the gap, keep the saved report."""
+    (tmp_path / 'runs' / 'baseline_seed0').mkdir(parents=True)
+    (tmp_path / 'manifests').mkdir()
+    (tmp_path / 'manifests' / 'exclusions.csv').write_text('path,reason\n')
+    freeze = tmp_path / 'freeze.json'
+    freeze.write_text(json.dumps({'current': {'tag': 'tag'}}))
+    scoring = tmp_path / 'scoring.json'
+    scoring.write_text(json.dumps({'sessions': [{'freeze_commit': 'c', 'analysis_plan_sha256': 'h'}]}))
+    output = tmp_path / 'score_verification.json'
+    passed = verify_scores.main(tmp_path / 'runs', tmp_path / 'manifests', [0], output, ('baseline',),
+                                freeze, scoring, tmp_path / 'plan.md')
+    assert passed is None and not output.exists()

@@ -1,0 +1,11 @@
+# Python's csv module writes CRLF line endings, and several reports record SHA-256 hashes of
+# those exact bytes (inventory, augmentation assets, freeze records). Check CSVs out with the
+# line endings they were hashed with, so the recorded hashes also hold in a fresh clone.
+*.csv text eol=crlf
+# These were written with LF line endings and are hashed as such.
+manifests/train.csv text eol=lf
+manifests/validation.csv text eol=lf
+manifests/clean_test.csv text eol=lf
+manifests/replay_test.csv text eol=lf
+manifests/exclusions.csv text eol=lf
+reports/exploratory/noise_listening/notes.csv text eol=lf

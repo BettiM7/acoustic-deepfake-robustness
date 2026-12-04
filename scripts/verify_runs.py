@@ -12,6 +12,10 @@ gates in every epoch. With --reference-runs (exploratory runs), each seed must a
 match the main baseline's logs. Exploratory runs must log only synthetic RIRs or
 low-passed noises where their condition requires it, and record the exploratory
 config hash. Writes reports/pipeline/run_verification.json (or --output).
+
+Checkpoints and augmentation logs are kept out of Git. If any run folder lacks them (for
+example in a fresh clone), the script lists those runs and exits with status 2 without
+writing a report, so a saved verification is never replaced by one that could not run.
 """
 import argparse
 import csv
@@ -59,6 +63,14 @@ def log_digests(run, epochs):
         rows = [json.loads(line) for line in (run / f'augmentation_epoch_{epoch + 1:02d}.jsonl').read_text().splitlines()]
         digests.append(hashlib.sha256(json.dumps([[r['path'], r['label'], r['gate']] for r in rows]).encode()).hexdigest())
     return digests
+
+
+# Run files that verification needs but Git does not carry (see .gitignore).
+LOCAL_ONLY = ('checkpoint.pt', 'last_checkpoint.pt', 'augmentation_epoch_01.jsonl')
+
+
+def missing_local_files(run):
+    return [name for name in LOCAL_ONLY if not (run / name).exists()]
 
 
 def order_and_gates(seed, epoch, count):
@@ -147,8 +159,16 @@ def main(runs_dir, data_root, output, inference, freeze_record=Path('reports/pip
                                 text=True, check=True).stdout.strip()
     train, val = read_manifest('manifests/train.csv'), read_manifest('manifests/validation.csv')
     torch.set_num_threads(1)
+    runs = sorted(p for p in runs_dir.iterdir() if (p / 'environment.json').exists())
+    absent = {run.name: missing_local_files(run) for run in runs if missing_local_files(run)}
+    if absent:
+        for name, files in absent.items():
+            print(f'{name}: missing {", ".join(files)}')
+        print(f'{len(absent)} of {len(runs)} runs lack local training files that are not in Git '
+              f'(or are incomplete). Nothing verified; {output} left unchanged.')
+        return None
     results, digests = {}, {}
-    for run in sorted(p for p in runs_dir.iterdir() if (p / 'environment.json').exists()):
+    for run in runs:
         if not (run / 'history.json').exists() or not (run / 'last_checkpoint.pt').exists():
             results[run.name] = {'passed': False, 'error': 'incomplete run'}
             continue
@@ -194,5 +214,6 @@ if __name__ == '__main__':
     parser.add_argument('--reference-runs', type=Path,
                         help='Main-study runs folder; each seed must match its baseline logs (exploratory runs)')
     args = parser.parse_args()
-    raise SystemExit(0 if main(args.runs, args.data_root, args.output, not args.skip_inference,
-                               args.freeze_record, args.reference_runs) else 1)
+    passed = main(args.runs, args.data_root, args.output, not args.skip_inference,
+                  args.freeze_record, args.reference_runs)
+    raise SystemExit(2 if passed is None else 0 if passed else 1)

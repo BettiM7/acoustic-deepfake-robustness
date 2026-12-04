@@ -40,8 +40,6 @@ dist/
 .idea/
 .vscode/
 
-literature/
-
 # Local datasets and experiment artifacts
 data/
 checkpoints/
@@ -59,6 +57,3 @@ wandb/
 
 # Preserved local historical study
 /archive/
-
-# Local planning file
-/TODO.md

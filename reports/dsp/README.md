@@ -1,7 +1,6 @@
 # Augmentation chain: assets, signal effects and checks
 
-Reference notes for section 2. The dated work log that preceded this file is in the
-section 2 progress note in `TODO.md`. Statements below are either measurements on
+Reference notes for the augmentation chain. Statements below are either measurements on
 saved data (file named) or explicit hypotheses.
 
 ## Assets

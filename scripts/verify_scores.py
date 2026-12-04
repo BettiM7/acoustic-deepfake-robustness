@@ -9,7 +9,9 @@ For every run, checkpoint role and test split written by scripts/score_runs.py:
 - metrics.json equals metrics recomputed from the saved scores.
 
 Scope: this checks saved files only. It does not rerun inference or reconstruct training.
-Writes reports/heldout/score_verification.json.
+Writes reports/heldout/score_verification.json. Checkpoints are kept out of Git: if any is
+missing (for example in a fresh clone), the script lists them and exits with status 2
+without writing a report, so a saved verification is never replaced by one that could not run.
 
 Post-hoc exploratory runs: pass --runs runs/exploratory --conditions ... and their
 --freeze-record, --scoring, --plan and --output (see scripts/score_runs.py).
@@ -84,6 +86,15 @@ def main(runs_dir, manifest_dir, seeds, output, conditions=CONDITIONS,
     scoring = json.loads(Path(scoring_path).read_text())
     freeze = {'tag': freeze_record['tag'], 'commit': scoring['sessions'][-1]['freeze_commit']}
     excluded = {r['path'] for r in read_csv(manifest_dir / 'exclusions.csv')}
+    absent = [runs_dir / f'{condition}_seed{seed}' / file_name for seed in seeds for condition in conditions
+              for file_name, _ in CHECKPOINTS.values()
+              if not (runs_dir / f'{condition}_seed{seed}' / file_name).exists()]
+    if absent:
+        for path in absent:
+            print(f'missing {path}')
+        print(f'{len(absent)} checkpoints are missing; they are not in Git. '
+              f'Nothing verified; {output} left unchanged.')
+        return None
     results = {}
     for seed in seeds:
         for condition in conditions:
@@ -126,5 +137,6 @@ if __name__ == '__main__':
     parser.add_argument('--scoring', type=Path, default=Path('reports/heldout/scoring.json'))
     parser.add_argument('--plan', type=Path, default=Path('reports/analysis_plan.md'))
     args = parser.parse_args()
-    raise SystemExit(0 if main(args.runs, args.manifests, args.seeds, args.output, args.conditions,
-                               args.freeze_record, args.scoring, args.plan) else 1)
+    passed = main(args.runs, args.manifests, args.seeds, args.output, args.conditions,
+                  args.freeze_record, args.scoring, args.plan)
+    raise SystemExit(2 if passed is None else 0 if passed else 1)

@@ -57,3 +57,11 @@ def test_verifier_passes_matched_runs_and_catches_a_changed_gate(tmp_path, monke
     log.write_text(''.join(json.dumps(r) + '\n' for r in rows))
     summary, changed = verify_run(tmp_path / 'full', freeze, env['git_commit'], train_rows, val_rows, root, False)
     assert not summary['checks']['order_labels_gates_match_seeded_streams'] and changed != digests['baseline']
+
+
+def test_missing_local_files_lists_files_git_does_not_carry(tmp_path):
+    from scripts.verify_runs import LOCAL_ONLY, missing_local_files
+    assert missing_local_files(tmp_path) == list(LOCAL_ONLY)
+    for name in LOCAL_ONLY:
+        (tmp_path / name).write_text('')
+    assert missing_local_files(tmp_path) == []

@@ -72,8 +72,7 @@ is a minor wording correction ("37 noise files, 36 distinct"), not a reason to r
 
 ## How to read the outcome
 
-- All ok: record "listening found no problem" in the noise diagnostics and tick the item in
-  `REVIEW_TODO.md`.
+- All ok: record "listening found no problem" in the noise diagnostics.
 - Voice in a flagged file, or noise that sounds different on real and fake clips: report it
   as a finding and a limitation. Do not retrain under the main protocol. Any rerun without
   those files would be another post-hoc control under its own freeze.

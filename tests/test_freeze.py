@@ -25,7 +25,7 @@ def repo(tmp_path):
 def test_run_outputs_and_docs_do_not_make_the_protocol_dirty(repo):
     (repo / 'runs' / 'baseline_seed0').mkdir(parents=True)
     (repo / 'runs' / 'baseline_seed0' / 'history.json').write_text('[]')
-    (repo / 'AGENTS.md').write_text('notes')
+    (repo / 'NOTES.md').write_text('notes')
     state = git_state(repo)
     assert state['git_dirty'] is False and state['git_protocol_changes'] == []
     assert state['git_other_changes'] == 2 and state['git_tags_at_head'] == ['freeze']

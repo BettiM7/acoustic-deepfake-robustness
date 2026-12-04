@@ -1,6 +1,48 @@
 # Acoustic deepfake robustness
 
-This CPU-oriented study asks whether physical acoustic augmentation helps classify the **origin** of speech after re-recording. Human speech is real and synthetic speech is fake, including after playback; fake is the positive class. Playback itself is not the label. The narrative results are in `reports/results.md`; all reports live in `reports/` (see the table below).
+This CPU-oriented study asks whether physical acoustic augmentation helps classify the **origin** of speech after re-recording. Human speech is real and synthetic speech is fake, including after playback; fake is the positive class. Playback itself is not the label. The narrative results are in `reports/results.md`; all reports live in `reports/` (see the table below), and the slides are in `presentation/`.
+
+A small CNN on log-mel features is trained on 4,000 clean FoR-2sec clips under six conditions (no augmentation, room, noise, device, Opus codec, full chain), each with three matched seeds, and scored once on the clean FoR-2sec test set and the re-recorded FoR-rerec test set after a tagged protocol freeze. Post-hoc controls, designed after that scoring, are reported separately and labelled as such.
+
+## What a clone contains
+
+| Tracked | Not tracked (stays local) |
+|---|---|
+| Code, config, manifests, `uv.lock`, tests | FoR and augmentation audio (`data/`) |
+| Per-run records: config and manifest hashes, `environment.json`, `history.json`, validation and held-out per-clip scores and metrics | Checkpoints (`*.pt`), per-epoch augmentation logs, codec cache |
+| All reports, figures with their plotted data, the deck and its builder | |
+
+Without the audio and checkpoints, a clone can check the saved records and rebuild the tables
+and figures from the saved scores:
+
+```sh
+uv run --locked python scripts/verify_audit.py
+uv run --locked python scripts/analyze.py results
+uv run --locked pytest -q
+```
+
+`scripts/verify_runs.py` and `scripts/verify_scores.py` need the local checkpoints and
+augmentation logs. Without them they list what is missing and exit with status 2, leaving the
+saved verification reports unchanged.
+
+## Which tag reproduces what
+
+Training and held-out scoring refuse to run unless the named freeze tag is at HEAD and the
+protocol paths (`src/`, `configs/`, `manifests/`, `pyproject.toml`, `uv.lock`) match it, so
+rerun each study from its own tag:
+
+| Study | Runs | Freeze tag | Freeze record |
+|---|---|---|---|
+| Main experiment | 6 conditions × seeds 0, 42, 1234 in `runs/` | `protocol-freeze-20261202-r2` | `reports/pipeline/protocol_freeze.json` |
+| Post-hoc exploratory controls | 3 conditions × 3 seeds in `runs/exploratory/` | `exploratory-freeze-20261203` | `reports/exploratory/protocol_freeze.json` |
+| Post-hoc follow-up controls | 4 conditions × 3 seeds in `runs/followup/` | `followup-freeze-20261203-r2` | `reports/followup/protocol_freeze.json` |
+
+For example, `git checkout protocol-freeze-20261202-r2`, then follow the steps below. The
+earlier tags without `-r2` are superseded freezes, kept because the freeze records list them in
+their history. Later commits extend `src/` with the post-hoc conditions and front ends;
+`reports/exploratory/main_condition_check.json` records that the newer code reproduces the
+main runs' logged augmentation draws on the clips checked (its scope is stated in the file).
+Rerunning the main experiment should still start from its own tag.
 
 ## Environment
 
@@ -12,7 +54,7 @@ identity and requires rebuilding affected entries before use.
 
 ## Initial inventory
 
-Local dataset paths default to `data/` and can be changed with `--data-root`. Run the potentially long scan yourself:
+Local dataset paths default to `data/` and can be changed with `--data-root`. The scan reads every clip and can take a while:
 
 ```sh
 uv run --locked python scripts/inventory_dataset.py --data-root data
@@ -22,7 +64,7 @@ This writes the decoded-audio inventory, exact duplicate groups and summary to `
 
 ## Dataset and shortcut audit
 
-The local inventory and its provenance limitations are described in `reports/inventory/provenance.md`. Manifests are selected with `uv run --locked python scripts/make_manifests.py`; regenerate them only deliberately, before the protocol freeze. Replay clips frequently require padding, so the current preprocessing repeats short clips and records the unpadded length. Run the longer feature-choice and shortcut audit yourself:
+The local inventory and its provenance limitations are described in `reports/inventory/provenance.md`. Manifests are selected with `uv run --locked python scripts/make_manifests.py`; regenerate them only deliberately, before the protocol freeze. Replay clips frequently require padding, so the current preprocessing repeats short clips and records the unpadded length. The feature-choice and shortcut audit reads the selected clips and can take a while:
 
 ```sh
 MPLCONFIGDIR=/tmp/aurigin-matplotlib uv run --locked python scripts/audit_dataset.py --data-root data
@@ -35,7 +77,7 @@ Verify the saved inventory, manifest membership, preprocessing counts and shortc
 ## Codec-only cache
 
 To precompute one decoded Opus result at each bitrate for every training clip,
-run the following yourself (about 1.54 GB of samples, plus file overhead):
+run (about 1.54 GB of samples, plus file overhead):
 
 ```sh
 uv run --locked python scripts/build_codec_cache.py --data-root data --cache-dir data/codec_cache
@@ -53,7 +95,7 @@ codec processing is online.
 For a full read-only coverage and integrity check, run:
 
 ```sh
-.venv/bin/python scripts/verify_codec_cache.py
+uv run --locked python scripts/verify_codec_cache.py
 ```
 
 It checks source hashes, cache keys, array checksums and unexpected entries, and
@@ -61,8 +103,7 @@ writes a report on success. It does not independently regenerate codec outputs.
 
 ## Training and evaluation
 
-Long runs are handed to the user (see `AGENTS.md`). Fit the scalar log-mel
-normalization **once**, on the clean training manifest only, and pass the same file
+Fit the scalar log-mel normalization **once**, on the clean training manifest only, and pass the same file
 to every condition and seed:
 
 ```sh
@@ -151,7 +192,14 @@ Model size and timing: `uv run --locked python scripts/measure_model.py`.
 | `reports/eda/` | Feature-choice EDA (`feature_choices.md`) with figures and data |
 | `reports/audit/` | Shortcut audit and preprocessing counts |
 | `reports/dsp/` | Augmentation assets, signal effects, timing (`README.md`) |
-| `reports/pipeline/` | Normalization, model measurement, smoke run, freeze record, run verifications |
+| `reports/pipeline/` | Normalization, model measurement, smoke run, freeze record, run verification |
+| `reports/heldout/` | Held-out scoring record and score verification |
+| `reports/results/` | Main results tables, per-seed paired differences and figures (`analyze.py results`) |
+| `reports/signals/` | Spectral shift and shortcut check after augmentation (`analyze.py signals`) |
+| `reports/exploratory/` | Post-hoc controls: freeze record, results, input sensitivity, split shift, noise diagnostics and listening check |
+| `reports/followup/` | Post-hoc follow-up controls: freeze record and results (`README.md`) |
+| `reports/results.md` | Narrative results for all of the above |
+| `reports/analysis_plan.md`, `reports/exploratory_analysis_plan.md` | Analysis plans written before the corresponding scoring |
 
 ## Presentation
 
