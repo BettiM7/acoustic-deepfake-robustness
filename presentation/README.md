@@ -124,6 +124,11 @@ done by hand.
     notes keep it); the sources-and-reproduction appendix dropped.
   - **Not yet exported to PDF** after the follow-up; the `qa/` renders predate both changes.
 
+- **Follow-up results (4 December 2026):** the post-hoc follow-up runs (`reports/followup/`) are
+  folded into existing slides, with no new slide: one line each on slides 2 (0–7 kHz baseline), 11
+  (room + device / room + Opus), 12 (level-normalised baseline), 14 (next tests) and 15, plus the
+  speaker notes. `check_fit.py` reports no problems. **Not yet exported to PDF.**
+
 - **Rendering:** two PowerPoint PDF exports were rendered page by page and inspected
   (`qa/`).
   - **First export:** found missing SVG figures on nine slides, substituted fonts, text
