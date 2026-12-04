@@ -127,7 +127,13 @@ done by hand.
 - **Follow-up results (4 December 2026):** the post-hoc follow-up runs (`reports/followup/`) are
   folded into existing slides, with no new slide: one line each on slides 2 (0–7 kHz baseline), 11
   (room + device / room + Opus), 12 (level-normalised baseline), 14 (next tests) and 15, plus the
-  speaker notes. `check_fit.py` reports no problems. **Not yet exported to PDF.**
+  speaker notes. `check_fit.py` reports no problems.
+  - Title slide edited by hand in PowerPoint (kicker removed, author line filled in); the same
+    edit is now in `build_deck.py`. Slide 6 and its notes were then patched in the saved PPTX
+    (and in `build_deck.py`) after a noise listening check
+    (`reports/exploratory/noise_listening/`); `check_fit.py` reports no problems.
+    PDF re-exported by hand after that patch (4 December 2026, 22 pages). The `qa/` renders and `contact_sheet.png` still
+    show the earlier 23-slide version.
 
 - **Rendering:** two PowerPoint PDF exports were rendered page by page and inspected
   (`qa/`).
@@ -145,7 +151,8 @@ done by hand.
   height is calibrated on that export. It flagged the collisions seen there, except one it
   missed until the calibration was added.
 - **Structure:** `check_pptx.py --expect-motion --require-notes`:
-  - 23 slides, notes on all of them, 6 animated shapes with valid targets.
+  - 23 slides, notes on all of them, 6 animated shapes with valid targets (run on the earlier
+    23-slide deck; not rerun on the current 22-slide deck).
   - Errors: only the equation ID pairs.
   - Warnings: one overlap of box bounds on slide 4, where the text itself does not collide.
 - **Evidence:** every number on a slide is formatted from `evidence/ledger.md`, which

@@ -1,8 +1,9 @@
-# Follow-up training runs (post hoc; to be run by the user)
+# Follow-up training runs (post hoc)
 
 Plan: the dated addendum at the end of `reports/exploratory_analysis_plan.md`. Conditions:
 `room_device`, `room_codec`, `baseline_fmax7k`, `baseline_level_norm`. Code and tests are in
-place (`uv run --locked pytest` passes); nothing has been trained or scored.
+place. All 12 runs (three seeds) were trained and scored under `followup-freeze-20261203-r2`;
+results are in the Results section below. The steps are kept as the record of how they were run.
 
 Each run takes as long as a main run; codec conditions are the slowest (online Opus).
 

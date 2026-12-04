@@ -1,0 +1,14 @@
+item,checked,result,comment
+real1,,,
+real2,,,
+real3,,,
+fake1,,,
+fake2,,,
+fake3,,,
+real3_vs_fake3_same_noise,,,
+noise_0184,2026-12-04,ok,no speech; birds singing and cars in the background (the periodicity flag is birdsong)
+noise_0248,2026-12-04,ok,no speech heard
+noise_0145,2026-12-04,ok,no speech heard
+noise_0824,2026-12-04,ok,no speech heard
+noise_0494,2026-12-04,minor,distant voices and children screaming; judged by the listener unlikely to affect the experiment
+duplicate_0671_0840,2026-12-04,inconclusive,both airplane cabin noise; broadband so cannot tell by ear whether they differ; samples differ by at most 2 LSB (correlation 0.99999999)

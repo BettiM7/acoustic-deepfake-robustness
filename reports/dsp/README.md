@@ -19,6 +19,11 @@ under "Background noises" in the MUSAN FreeSound `ANNOTATIONS` file.
   entry is ticked and every asset hash still matches `asset_candidates.csv`
   (the same 53 rows marked `provisional`). This is a listening attestation, not
   automated speech detection.
+  - *Correction, 2026-12-04 (post hoc):* a targeted re-listen of five files flagged by
+    automated tonal and periodicity measures found **distant babble in
+    noise-free-sound-0494**, and 0671 and 0840 are near-identical copies. The manifest is
+    frozen and unchanged. Usage, effect and reading are in
+    `reports/exploratory/noise_listening/README.md`.
 - **File checks.** All 53 assets are readable, finite, non-silent mono 16 kHz PCM16.
   Ten noise files have one PCM-rail sample each, which alone is not evidence of
   audible clipping.
