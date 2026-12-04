@@ -1,0 +1,102 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.36019553899765017,
+    "validation_loss": 0.2121802419424057
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.15729990339279173,
+    "validation_loss": 0.13772264122962952
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.09149317944049835,
+    "validation_loss": 0.5150203704833984
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.06203192311525345,
+    "validation_loss": 0.07293449342250824
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.04532021424174309,
+    "validation_loss": 0.07345236837863922
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.04283971953392029,
+    "validation_loss": 0.06336148083209991
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.025584201663732528,
+    "validation_loss": 0.17309942841529846
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.02760382041335106,
+    "validation_loss": 0.041943904012441635
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.024319259867072104,
+    "validation_loss": 0.035421889275312424
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.01610040820762515,
+    "validation_loss": 0.058621156960725784
+  },
+  {
+    "epoch": 11,
+    "train_loss": 0.017857722494751215,
+    "validation_loss": 0.015134504064917564
+  },
+  {
+    "epoch": 12,
+    "train_loss": 0.014479753024876118,
+    "validation_loss": 0.01664752885699272
+  },
+  {
+    "epoch": 13,
+    "train_loss": 0.012103565853089094,
+    "validation_loss": 0.016780417412519455
+  },
+  {
+    "epoch": 14,
+    "train_loss": 0.012190551772713661,
+    "validation_loss": 0.008854774758219719
+  },
+  {
+    "epoch": 15,
+    "train_loss": 0.007070861674845218,
+    "validation_loss": 0.013678890652954578
+  },
+  {
+    "epoch": 16,
+    "train_loss": 0.010510013617575168,
+    "validation_loss": 0.007166603580117226
+  },
+  {
+    "epoch": 17,
+    "train_loss": 0.00980596924573183,
+    "validation_loss": 0.008916509337723255
+  },
+  {
+    "epoch": 18,
+    "train_loss": 0.010469183024019004,
+    "validation_loss": 0.011620383709669113
+  },
+  {
+    "epoch": 19,
+    "train_loss": 0.008010529939085246,
+    "validation_loss": 0.026246124878525734
+  },
+  {
+    "epoch": 20,
+    "train_loss": 0.020080169228836896,
+    "validation_loss": 0.014819107949733734
+  }
+]

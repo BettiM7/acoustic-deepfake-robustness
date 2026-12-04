@@ -1,0 +1,306 @@
+{
+  "sessions": [
+    {
+      "finished_utc": "2026-12-04T08:55:49+00:00",
+      "freeze_tag": "followup-freeze-20261203-r2",
+      "freeze_commit": "c04b748290440a3f8cc0549a24c09dde3fe64c89",
+      "analysis_plan": "reports/exploratory_analysis_plan.md",
+      "analysis_plan_sha256": "10568743a70b9bcb9783ca85a8435208bf902e7575fc7239cba3642e60b19aa1",
+      "run_verification_sha256": "33a2ade14f0ff392975309c08b01c985feead3ba73b634bb016460fa0066ab8c",
+      "manifest_sha256": {
+        "clean_test.csv": "9f2e026eac747cd092424888d0f7c74007d7108bbdde8a2bfc1aefa509288470",
+        "replay_test.csv": "c154c951f2ed2d1c2b79dec2c4d3e59faafe871423c990be092a9489dc3d16f8"
+      },
+      "scored": [
+        {
+          "run": "room_device_seed0",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 1.29
+        },
+        {
+          "run": "room_device_seed0",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 1.02
+        },
+        {
+          "run": "room_device_seed0",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 1.039
+        },
+        {
+          "run": "room_device_seed0",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.796
+        },
+        {
+          "run": "room_codec_seed0",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.937
+        },
+        {
+          "run": "room_codec_seed0",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.729
+        },
+        {
+          "run": "room_codec_seed0",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.928
+        },
+        {
+          "run": "room_codec_seed0",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.753
+        },
+        {
+          "run": "baseline_fmax7k_seed0",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.942
+        },
+        {
+          "run": "baseline_fmax7k_seed0",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.734
+        },
+        {
+          "run": "baseline_fmax7k_seed0",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.928
+        },
+        {
+          "run": "baseline_fmax7k_seed0",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.734
+        },
+        {
+          "run": "baseline_level_norm_seed0",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.956
+        },
+        {
+          "run": "baseline_level_norm_seed0",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.759
+        },
+        {
+          "run": "baseline_level_norm_seed0",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.959
+        },
+        {
+          "run": "baseline_level_norm_seed0",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.757
+        },
+        {
+          "run": "room_device_seed42",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.926
+        },
+        {
+          "run": "room_device_seed42",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.738
+        },
+        {
+          "run": "room_device_seed42",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.924
+        },
+        {
+          "run": "room_device_seed42",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.729
+        },
+        {
+          "run": "room_codec_seed42",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.932
+        },
+        {
+          "run": "room_codec_seed42",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.739
+        },
+        {
+          "run": "room_codec_seed42",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.925
+        },
+        {
+          "run": "room_codec_seed42",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.732
+        },
+        {
+          "run": "baseline_fmax7k_seed42",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.928
+        },
+        {
+          "run": "baseline_fmax7k_seed42",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.734
+        },
+        {
+          "run": "baseline_fmax7k_seed42",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.929
+        },
+        {
+          "run": "baseline_fmax7k_seed42",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.729
+        },
+        {
+          "run": "baseline_level_norm_seed42",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.959
+        },
+        {
+          "run": "baseline_level_norm_seed42",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.757
+        },
+        {
+          "run": "baseline_level_norm_seed42",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.963
+        },
+        {
+          "run": "baseline_level_norm_seed42",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.758
+        },
+        {
+          "run": "room_device_seed1234",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.924
+        },
+        {
+          "run": "room_device_seed1234",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.733
+        },
+        {
+          "run": "room_device_seed1234",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.926
+        },
+        {
+          "run": "room_device_seed1234",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.733
+        },
+        {
+          "run": "room_codec_seed1234",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.927
+        },
+        {
+          "run": "room_codec_seed1234",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.735
+        },
+        {
+          "run": "room_codec_seed1234",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.929
+        },
+        {
+          "run": "room_codec_seed1234",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.733
+        },
+        {
+          "run": "baseline_fmax7k_seed1234",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.924
+        },
+        {
+          "run": "baseline_fmax7k_seed1234",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.734
+        },
+        {
+          "run": "baseline_fmax7k_seed1234",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.931
+        },
+        {
+          "run": "baseline_fmax7k_seed1234",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.741
+        },
+        {
+          "run": "baseline_level_norm_seed1234",
+          "checkpoint": "selected",
+          "split": "clean_test",
+          "seconds": 0.963
+        },
+        {
+          "run": "baseline_level_norm_seed1234",
+          "checkpoint": "selected",
+          "split": "replay_test",
+          "seconds": 0.762
+        },
+        {
+          "run": "baseline_level_norm_seed1234",
+          "checkpoint": "last",
+          "split": "clean_test",
+          "seconds": 0.967
+        },
+        {
+          "run": "baseline_level_norm_seed1234",
+          "checkpoint": "last",
+          "split": "replay_test",
+          "seconds": 0.763
+        }
+      ]
+    }
+  ]
+}

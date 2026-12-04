@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "CPU-friendly acoustic robustness study for speech origin detection"
 readme = "README.md"
 authors = [
-    { name = "BettiM7", email = "bettinimichelangelo3@gmail.com" }
+    { name = "BettiM7", email = "125562933+BettiM7@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [

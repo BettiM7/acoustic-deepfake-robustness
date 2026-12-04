@@ -247,7 +247,16 @@ sensitivity measurements, not corrected results.
   the noise model beats the baseline (ΔEER −14.0 pp at 10 dB, −5.4 pp at 30 dB). Two noise files
   are strongly periodic and should be checked by listening (examples in `data/listening/noise/`).
   The cause of the test-set harm remains unexplained.
-- **Follow-up runs** (room + device, room + Opus, a 0–7 kHz baseline, a level-normalized
-  baseline) are implemented and planned (dated addendum in `reports/exploratory_analysis_plan.md`)
-  but not trained; see `reports/followup/README.md`.
+- **Follow-up runs** (dated addendum in `reports/exploratory_analysis_plan.md`; three seeds;
+  details in `reports/followup/README.md` and `reports/followup/results/`). Mean replay ΔEER,
+  with the per-seed direction:
+  - Room + device vs room: +9.2 pp, worse in all 3 seeds. Room + Opus vs room: +2.5 pp, mixed.
+    By the predeclared rule, the device stage is implicated in removing room's benefit.
+    Measured RIRs already contain device coloration, so this is not read as "device effects
+    hurt".
+  - A baseline with 0–7 kHz mel bins: clean-test EER −13.2 pp (3/3; 34.5 → 21.3%), replay
+    −5.4 pp (3/3). This is consistent with the reversed 7.5 kHz cue causing part of the
+    validation → test drop. Most of the drop remains.
+  - A level-normalized baseline: replay EER +6.9 pp (3/3); clean test mixed. This is
+    consistent with replay's higher level helping the models.
 

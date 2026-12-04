@@ -1,0 +1,78 @@
+{
+  "audio": {
+    "peak_ceiling": 0.99,
+    "sample_rate_hz": 16000,
+    "samples": 32000
+  },
+  "augmentation": {
+    "gate_probability": 0.5,
+    "microphone_highpass_hz": [
+      50,
+      150
+    ],
+    "microphone_lowpass_hz": [
+      5000,
+      7800
+    ],
+    "noise_max_redraws": 32,
+    "noise_min_power_dbfs": -60,
+    "noise_snr_db": [
+      10,
+      30
+    ],
+    "opus": {
+      "application": "audio",
+      "bitrates_kbps": [
+        12,
+        24,
+        48
+      ],
+      "compression_level": 10,
+      "frame_duration_ms": 20,
+      "vbr": "on"
+    },
+    "rir_onset_peak_fraction": 0.01,
+    "speaker_highpass_hz": [
+      100,
+      300
+    ],
+    "speaker_lowpass_hz": [
+      3500,
+      7000
+    ]
+  },
+  "evaluation": {
+    "positive_class": "fake",
+    "primary_metric": "eer",
+    "secondary_metric": "roc_auc",
+    "threshold": "clean_validation_closest_fpr_fnr_higher_cutoff_on_ties"
+  },
+  "features": {
+    "fft_samples": 512,
+    "hop_samples": 160,
+    "log_floor": 1e-10,
+    "max_hz": 8000,
+    "mel_bins": 80,
+    "min_hz": 0,
+    "window_samples": 400
+  },
+  "model": {
+    "channels": [
+      16,
+      32,
+      64
+    ]
+  },
+  "training": {
+    "batch_size": 64,
+    "checkpoint": "lowest_clean_validation_loss",
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "optimizer": "Adam",
+    "seeds": [
+      0,
+      42,
+      1234
+    ]
+  }
+}

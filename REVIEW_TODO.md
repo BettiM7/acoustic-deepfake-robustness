@@ -20,10 +20,10 @@ Runs longer than one minute are handed to the user.
 ## Cheap diagnostics (post-hoc, one seed is enough)
 - [ ] Noise collapse: listen to augmented clips from both classes, break ΔEER down by SNR bin and noise file, and check for tonal or speech-like MUSAN files. Rule out a pipeline bug before proposing a mechanism.
   - Done except listening: no pipeline bug found (`reports/exploratory/noise_diagnostics/`); ΔEER by SNR bin and noise file measured on validation clips; files 0184 and 0248 look strongly periodic. Examples to listen to: `data/listening/noise/`.
-- [ ] Full chain vs room: train room+device and room+codec to find which stage removes the room benefit.
-  - Implemented and planned, not trained: `reports/followup/README.md` (user run).
-- [ ] Shortcut baselines: retrain the baseline with fmax = 7 kHz, and separately with per-clip level normalization.
-  - Implemented and planned, not trained: `reports/followup/README.md` (user run).
+- [x] Full chain vs room: train room+device and room+codec to find which stage removes the room benefit.
+  - Three seeds: the device stage is implicated (replay +9.2 pp vs room, 3/3); Opus alone is mixed (+2.5 pp). `reports/followup/README.md`.
+- [x] Shortcut baselines: retrain the baseline with fmax = 7 kHz, and separately with per-clip level normalization.
+  - Three seeds: 0–7 kHz gives clean test −13.2 pp (3/3) and replay −5.4 pp (3/3); level normalization gives replay +6.9 pp (3/3). `reports/followup/README.md`.
 - [x] Validation-to-test shift: check the FoR paper or metadata for whether the test set uses unseen synthesis systems or speakers; if it is not cheap to find out, record that as a limitation.
   - Metadata: test fakes lack the MP3 stage and the 7.5 kHz cue reverses (`reports/exploratory/split_shift/`); systems/speakers not verified from the paper, recorded as a limitation (slide 14).
 
