@@ -1,0 +1,5 @@
+split,label,median_rms_dbfs,clips
+train,real,-16.798747446379906,2000
+train,fake,-15.1269477826886,2000
+replay_test,real,-9.496165279071688,408
+replay_test,fake,-7.921509619085927,408

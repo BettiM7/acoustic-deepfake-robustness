@@ -1,0 +1,7 @@
+set,class,clips,called_fake,median_logit
+"Clean validation · 1,000 clips",real,500,0,-7.671827793121338
+"Clean validation · 1,000 clips",fake,500,500,8.271776676177979
+"Clean test · 1,088 clips",real,544,0,-6.20340371131897
+"Clean test · 1,088 clips",fake,544,0,-4.887317419052124
+Replay test · 816 clips,real,408,0,-8.526426315307617
+Replay test · 816 clips,fake,408,0,-7.328293800354004

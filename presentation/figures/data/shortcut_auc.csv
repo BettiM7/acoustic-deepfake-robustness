@@ -1,0 +1,17 @@
+measure,split,auc
+energy_above_7500hz_db,train,0.23806299999999997
+energy_above_7500hz_db,replay_test,0.5883013744713572
+energy_above_4khz,train,0.33132975
+energy_above_4khz,replay_test,0.35497765282583627
+bandwidth99_hz,train,0.345182625
+bandwidth99_hz,replay_test,0.36253484236831984
+rms_dbfs,train,0.6938157500000001
+rms_dbfs,replay_test,0.7467140042291427
+peak_dbfs,train,0.6087171250000001
+peak_dbfs,replay_test,0.5
+dc_offset,train,0.645945
+dc_offset,replay_test,0.485816753171857
+clipped_samples,train,0.5257375
+clipped_samples,replay_test,0.8124879853902346
+trailing_silence_ms,train,0.49244299999999996
+trailing_silence_ms,replay_test,0.5036764705882353

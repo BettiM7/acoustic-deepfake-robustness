@@ -5,7 +5,7 @@ Run from the repository root:  uv run --locked python presentation/figures/make_
 Inputs: saved reports (reports/), run records and per-clip scores (runs/), manifests, and
 local audio (data/) for the signal-example figures. Outputs, in presentation/figures/:
 PNG figures (220 dpi), the plotted values as CSV in data/, and
-figure_sources.json with each figure's inputs plus layout facts the deck builder needs.
+figure_sources.json with each figure's inputs and the example facts shown on the slides.
 No model is trained and no test-set inference is run; scores are read from saved files.
 
 Every figure is drawn at the size it occupies on the slide, so a 14 pt label here is 14 pt
