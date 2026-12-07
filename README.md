@@ -4,6 +4,24 @@ This CPU-oriented study asks whether physical acoustic augmentation helps classi
 
 A small CNN on log-mel features is trained on 4,000 clean FoR-2sec clips under six conditions (no augmentation, room, noise, device, Opus codec, full chain), each with three matched seeds, and scored once on the clean FoR-2sec test set and the re-recorded FoR-rerec test set after a tagged protocol freeze. Post-hoc controls, designed after that scoring, are reported separately and labelled as such.
 
+## Start here
+
+The method fits across six files in `src/acoustic_deepfake_robustness/`, all
+settings in `configs/experiment.yaml`:
+
+| File | What it does |
+|---|---|
+| `data.py` | Loads a clip as mono 16 kHz, cuts or repeat-pads it to 2 s, applies the peak ceiling |
+| `augmentations.py` | Room, noise, device filters and Opus, the chain that orders them, and the seeded 50% gate per clip and epoch |
+| `features.py` | Log-mel front end (25 ms Hann, 10 ms hop, 80 bands, 0–8 kHz) and global normalization |
+| `model.py` | The CNN: three Conv–BN–ReLU–pool blocks and one logit |
+| `train.py` | One condition and seed: training loop, clean-validation scoring, checkpoint on lowest validation loss |
+| `evaluate.py` | EER, ROC-AUC and the clean-validation cutoff |
+
+Everything else supports these: `scripts/` holds the audits, run and scoring drivers, verification
+and analysis; `exploratory.py` adds the post-hoc conditions; the freeze tags and verification
+reports below only show that the runs used the code and data they claim.
+
 ## What a clone contains
 
 | Tracked | Not tracked (stays local) |
