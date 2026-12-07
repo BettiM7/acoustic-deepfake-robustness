@@ -224,8 +224,14 @@ def room_figure(rirs):
         edc_rows.append({'rir': name, 'room': name.split('/')[1], 'samples_after_trim': len(g),
                          't20_based_rt60_ms': float(-60 / slope) if slope < 0 else ''})
     ax2.set_xlim(0, 600); ax2.set_ylim(-60, 2)
+    # One 25 ms STFT analysis window (400 samples at 16 kHz), drawn at the onset for scale:
+    # the decay outlasts it many times over, so reverberant energy spills into later frames.
+    ax2.axvspan(0, 25, color=TEAL, alpha=0.28, linewidth=0, zorder=1)
+    ax2.annotate('one 25 ms STFT window', xy=(25, -52), xytext=(60, -52), fontsize=12.5, color=TEAL,
+                 ha='left', va='center', fontweight='semibold',
+                 arrowprops=dict(arrowstyle='-|>', color=TEAL, linewidth=1.0, shrinkA=2, shrinkB=1, mutation_scale=11))
     ax2.set_xlabel('Time (ms)'); ax2.set_ylabel('Energy decay (dB)')
-    ax2.set_title('Energy decay, all 16')
+    ax2.set_title('Reverberation persists across frames', x=-0.13, fontsize=14.5)
     ax2.text(330, -6, 'example response', color=INK, fontsize=12.5)
     ax2.text(330, -13, '15 others', color=SLATE, fontsize=12.5)
     ax2.grid(axis='y')
@@ -241,7 +247,7 @@ def room_figure(rirs):
     ax3.plot(fh / 1000, smooth, color=INK, linewidth=2.4)
     ax3.set_xlim(0, 8); ax3.set_ylim(-40, 25)
     ax3.set_xlabel('Frequency (kHz)'); ax3.set_ylabel('Magnitude (dB)')
-    ax3.set_title('Transfer magnitude')
+    ax3.set_title('Frequency-dependent coloration', x=-0.13, fontsize=14.5)
     ax3.text(0.3, 23.5, 'example: dense peaks and notches', color=SLATE, fontsize=12.5, va='top')
     ax3.text(0.3, -35, 'mean of 16, smoothed', color=INK, fontsize=12.5)
     write_csv('rir_magnitude', [{'frequency_hz': float(a), 'example_db': float(b), 'mean16_db': float(c), 'mean16_smoothed_db': float(d)}

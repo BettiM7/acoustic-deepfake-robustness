@@ -10,7 +10,7 @@ A small CNN on log-mel features is trained on 4,000 clean FoR-2sec clips under s
 |---|---|
 | Code, config, manifests, `uv.lock`, tests | FoR and augmentation audio (`data/`) |
 | Per-run records: config and manifest hashes, `environment.json`, `history.json`, validation and held-out per-clip scores and metrics | Checkpoints (`*.pt`), per-epoch augmentation logs, codec cache |
-| All reports, figures with their plotted data, the deck and its builder | |
+| All reports, figures with their plotted data, the deck | |
 
 Without the audio and checkpoints, a clone can check the saved records and rebuild the tables
 and figures from the saved scores:
@@ -204,5 +204,6 @@ Model size and timing: `uv run --locked python scripts/measure_model.py`.
 ## Presentation
 
 `presentation/` holds the interview deck (`acoustic_augmentation_robustness.pptx`, with a
-PDF copy), built only from the saved results above. `presentation/README.md` has the rebuild
-commands, the evidence ledger and what was and was not checked.
+PDF copy). Every number and figure in it comes from the saved results above.
+`presentation/technical_notes.pdf` follows the deck section by section with the full numbers
+per seed and the data file behind each table.
