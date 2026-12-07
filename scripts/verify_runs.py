@@ -49,7 +49,6 @@ REQUIRED['room_codec'] = REQUIRED['room'] | REQUIRED['codec']
 EXPECTED_BACKEND = {'codec': 'cache', 'full': 'online', 'full_without_noise': 'online', 'room_codec': 'online'}
 # Logged asset-ID prefixes that exploratory conditions must use on every augmented clip.
 EXPECTED_ASSET_PREFIX = {'synthetic_room': ('rir_id', 'synthetic/'), 'noise_lowpass': ('noise_id', 'lowpass/')}
-EXPLORATORY_CONFIG = Path('configs/exploratory.yaml')
 
 
 def sha256(path):
@@ -130,7 +129,10 @@ def verify_run(run, freeze, tag_commit, train, val, data_root, inference):
     checks['codec_backend'] = bool(backend_ok)
     if condition in EXPECTED_ASSET_PREFIX or condition == 'full_without_noise' or condition in FOLLOWUP_CONDITIONS:
         checks['exploratory_assets'] = bool(assets_ok)
-        checks['exploratory_config'] = env.get('exploratory_config_sha256') == sha256(EXPLORATORY_CONFIG)
+        # Compare with the hash pinned in this study's freeze record, not the current file:
+        # configs/exploratory.yaml gained the follow-up settings after the exploratory runs.
+        pinned = freeze.get('exploratory_config_sha256')
+        checks['exploratory_config'] = pinned is not None and env.get('exploratory_config_sha256') == pinned
 
     with (run / 'validation_scores.csv').open(newline='') as stream:
         saved = list(csv.DictReader(stream))

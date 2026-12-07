@@ -109,12 +109,18 @@ def main(runs_dir, manifest_dir, seeds, output, conditions=CONDITIONS,
                     if not results[key]['passed']:
                         print(f'FAIL {key}: {results[key].get("error") or results[key]["checks"]}')
     plan_hashes = {s['analysis_plan_sha256'] for s in scoring['sessions']}
+    # Scoring must have used the frozen plan. Exploratory and follow-up freeze records pin the
+    # plan's hash, and a dated addendum may be appended to the file later, so the pinned hash is
+    # the reference. The main plan was written after its freeze, so there the file is compared.
+    pinned_plan = freeze_record.get('analysis_plan_sha256')
+    plan_reference = pinned_plan if pinned_plan is not None else sha256(plan)
     report = {
         'freeze_tag': freeze['tag'], 'freeze_commit': freeze['commit'],
         'scope': 'Saved scores, metrics and provenance only; inference is not rerun and training is not reconstructed.',
         'exclusions_applied': sorted(excluded),
         'analysis_plan': str(plan),
-        'analysis_plan_unchanged_since_scoring': plan_hashes == {sha256(plan)},
+        'analysis_plan_reference': 'freeze record' if pinned_plan is not None else 'plan file',
+        'analysis_plan_unchanged_since_scoring': plan_hashes == {plan_reference},
         'outputs': results,
     }
     report['all_passed'] = (bool(results) and all(r['passed'] for r in results.values())
