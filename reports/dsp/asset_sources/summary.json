@@ -1,0 +1,40 @@
+{
+  "rirs": 16,
+  "rir_mic_channels": [
+    "01"
+  ],
+  "rir_mic_mountings": [
+    "Mic Ball",
+    "Mic Ball \u2013 ch. 1"
+  ],
+  "rir_onset_sample_range": [
+    0,
+    24
+  ],
+  "rir_tail_db_range": [
+    -87.7,
+    -59.0
+  ],
+  "rir_peak_after_5ms": 7,
+  "rir_max_abs_t60_minus_meta_rt30_s": 0.05,
+  "rir_meta_rt60_range_s": [
+    1.17,
+    2.02
+  ],
+  "noise_files": 37,
+  "noise_in_background_annotation": 37,
+  "noise_edge_below_7khz": 6,
+  "noise_edge_below_7khz_range_hz": [
+    3266,
+    6391
+  ],
+  "noise_edge_below_7khz_ids": [
+    "0059",
+    "0184",
+    "0275",
+    "0489",
+    "0492",
+    "0781"
+  ],
+  "edge_threshold_db": 60.0
+}

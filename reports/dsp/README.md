@@ -115,9 +115,10 @@ Noise-mix timing predates the noise power floor and was not re-measured.
 | `real_clip_examples.json` | All six conditions on one real and one fake training clip (implementation example, not an evaluation) |
 | `codec_cache_verification.json` | Full codec-cache integrity check |
 | `augmentation_timing.*` | Stage and chain timing |
+| `asset_sources/` | Post-hoc check of the selected RIRs and noise files against the BUT ReverbDB and MUSAN papers and metadata |
 
 ## Limits
 
 Fixture tests do not prove asset quality or reproducibility across FFmpeg builds.
 Gate matching, label retention and order in the real training loader are checked
-by the section 4 smoke run (`reports/pipeline/smoke_test_96d5ee6.json`).
+by the smoke run (`reports/pipeline/smoke_test_96d5ee6.json`).

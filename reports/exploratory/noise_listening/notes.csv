@@ -1,11 +1,11 @@
 item,checked,result,comment
-real1,,,
-real2,,,
-real3,,,
-fake1,,,
-fake2,,,
-fake3,,,
-real3_vs_fake3_same_noise,,,
+real1,2026-12-04,ok,all checks passed (listener)
+real2,2026-12-04,ok,all checks passed (listener)
+real3,2026-12-04,ok,all checks passed (listener)
+fake1,2026-12-04,ok,all checks passed (listener)
+fake2,2026-12-04,ok,all checks passed (listener)
+fake3,2026-12-04,ok,all checks passed (listener)
+real3_vs_fake3_same_noise,2026-12-04,ok,all checks passed (listener)
 noise_0184,2026-12-04,ok,no speech; birds singing and cars in the background (the periodicity flag is birdsong)
 noise_0248,2026-12-04,ok,no speech heard
 noise_0145,2026-12-04,ok,no speech heard

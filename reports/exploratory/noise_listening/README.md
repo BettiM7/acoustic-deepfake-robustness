@@ -77,7 +77,11 @@ is a minor wording correction ("37 noise files, 36 distinct"), not a reason to r
   as a finding and a limitation. Do not retrain under the main protocol. Any rerun without
   those files would be another post-hoc control under its own freeze.
 
-## Outcome (2026-12-04, sections B and C; section A not yet listened to)
+## Outcome (2026-12-04)
+
+- **A. Clean vs 10 dB pairs.** All six pairs passed every check: alignment, speech level,
+  plausible SNR, no artefacts or seam, and the same kind and amount of noise on real3 and
+  fake3, which share a noise file. No sign that the noise stage behaves differently by label.
 
 Per-item notes are in `notes.csv`.
 

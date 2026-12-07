@@ -26,7 +26,7 @@ Each run takes as long as a main run; codec conditions are the slowest (online O
    `reports/exploratory/protocol_freeze.json`, with `tag`, the conditions, `runs_folder:
    runs/followup`, the main `normalization` (normalization_v3.json) and a
    `normalization_by_condition` entry `{path, sha256}` for each front-end baseline.
-   (Ask Claude to write it once step 2 is done.) Commit it and tag that commit, e.g.
+   Write it once step 2 is done, then commit it and tag that commit, e.g.
    `followup-freeze-20261203`.
 4. Train (seed 0 first; add 42 and 1234 if time allows):
 

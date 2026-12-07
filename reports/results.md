@@ -78,10 +78,12 @@ The per-clip scores show what happens (baseline seed 0, `runs/baseline_seed0/`):
 
 On validation, fakes receive strongly positive logits. On both test sets, fakes receive
 logits almost as negative as real speech. The fakes are not ranked randomly (AUC above 0.5),
-but they are no longer recognized as fake. The cause was not investigated. Candidate
-explanations, such as test synthesis systems or speakers not present in training, are
-unverified: speaker and synthesis-system attribution was out of scope, so they remain
-hypotheses.
+but they are no longer recognized as fake. The dataset paper explains the setting (checked
+2026-12-06, after all runs; it changes no protocol choice): by design, the official test split
+contains only synthetic voices from one TTS system absent from training and validation (Google
+WaveNet) and real voices from unseen speakers (Reimao & Tzerpos, "FoR: A Dataset for Synthetic Speech Detection", SpeD 2019, Sec. III-D). The drop is therefore
+generalisation to an unseen generator and unseen speakers. Which properties of the WaveNet clips
+the model fails on was not investigated.
 
 ## Ranking vs operating point
 
@@ -150,9 +152,11 @@ cutoff chosen on clean validation, no model is useful on either test set.
 
 Limitations: three seeds; unpaired clean/replay sets; one small CNN with fixed features;
 clean-validation checkpoint selection; RIRs that include their measurement loudspeaker and
-microphone; device filters as proxies; replay environments unknown, so independence from
-the augmentation assets is unverified; possible speaker/system overlap or mismatch between
-splits not established; replay clips use repeat padding (up to 18% of samples).
+microphone; device filters as proxies; replay used one loudspeaker and one microphone (FoR
+paper, Sec. III-C and V-B) whose models and room are not given, so independence from the
+augmentation assets is unverified; the clean test is one unseen TTS system with unseen speakers,
+so results describe generalisation to that system, not to synthesis in general; replay clips use
+repeat padding (up to 18% of samples).
 
 ## Post-hoc exploratory controls (designed after the held-out scoring)
 
@@ -239,14 +243,23 @@ sensitivity measurements, not corrected results.
   clean-test fakes have more top-band energy than clean-test real clips. 1,829 of 2,000 training
   fake file names carry an MP3 stage; none of the 544 clean-test fakes do. Validation fakes with
   and without that marker are separated equally well, so the marker alone does not explain the
-  drop. Whether the test split uses unseen synthesis systems or speakers was not verified from the
-  FoR paper and remains a limitation.
+  drop. The FoR paper (Sec. III-D, checked 2026-12-06) states that the test fakes come only from
+  Google WaveNet, a system held out of training, with unseen real speakers; it names Microsoft
+  Azure and Baidu, two training systems, as returning MP3 files (pp. 4–5). That fits the missing
+  MP3 marker, but which property of the held-out system causes the drop is not established.
 - **Noise result** (`reports/exploratory/noise_diagnostics/`, seed 0 models, clean validation
   only). No pipeline bug found: SNR, noise-file choice and redraws are balanced across labels in
   every seed; re-mixing logged clips reproduces the logged SNR exactly; on noisy validation clips
   the noise model beats the baseline (ΔEER −14.0 pp at 10 dB, −5.4 pp at 30 dB). Two noise files
   are strongly periodic and should be checked by listening (examples in `data/listening/noise/`).
   The cause of the test-set harm remains unexplained.
+- **Dataset sources** (`reports/dsp/asset_sources/`, checked 2026-12-07, no model run). Neither the
+  BUT ReverbDB nor the MUSAN paper explains the validation → test drop or the noise result. BUT
+  reports real and simulated RIRs with "no clear winner" for distant-microphone ASR, which fits the
+  synthetic_room result (different task). It also reports that convolution matched real
+  re-transmission only after adding noise recorded in the same room; that kind of noise was not
+  tried here. All 16 RIRs use one microphone channel and one loudspeaker type, with no stated
+  compensation. 6 of the 37 noise files have no energy above 3.3–6.4 kHz.
 - **Follow-up runs** (dated addendum in `reports/exploratory_analysis_plan.md`; three seeds;
   details in `reports/followup/README.md` and `reports/followup/results/`). Mean replay ΔEER,
   with the per-seed direction:
